@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   Activity, AlertTriangle, Bot, Clock3, LayoutDashboard, Map,
   Package, Settings, ShieldCheck, Truck, Workflow, Zap, Bell, Menu,
@@ -98,12 +99,12 @@ export default function Home() {
         <div className="workspace"><span className="workspace-dot"/> DEMO LOGISTICS CO.</div>
         <div className="nav-label">WORKSPACE</div>
         <nav>
-          <a className="nav-item active"><LayoutDashboard size={18}/> Overview</a>
+          <Link href="/" className="nav-item active"><LayoutDashboard size={18}/> Overview</Link>
           <a className="nav-item"><Activity size={18}/> AI Operations</a>
           <a className="nav-item"><AlertTriangle size={18}/> Incidents</a>
           <a className="nav-item"><Workflow size={18}/> Agent Studio</a>
           <a className="nav-item"><ShieldCheck size={18}/> Approvals</a>
-          <a className="nav-item"><Map size={18}/> Shipments</a>
+          <Link href="/shipments" className="nav-item"><Map size={18}/> Shipments</Link>
         </nav>
         <div className="nav-label second-label">MANAGEMENT</div>
         <nav>

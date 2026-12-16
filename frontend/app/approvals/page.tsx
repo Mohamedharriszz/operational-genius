@@ -1,0 +1,102 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { Clock3, ShieldCheck, RefreshCw, FileClock, CheckCircle2, XCircle, Hourglass } from "lucide-react";
+
+type Approval = {
+  approval_id: number;
+  shipment_id: string;
+  requested_action: string;
+  rationale: string;
+  status: string;
+  created_at: string | null;
+};
+
+type AuditEvent = {
+  id: number;
+  event_type: string;
+  entity_type: string;
+  entity_id: string;
+  actor_id: string;
+  details: string;
+  created_at: string | null;
+};
+
+const pretty = (value: string) => value.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+
+export default function ApprovalsPage() {
+  const [status, setStatus] = useState("pending");
+  const [approvals, setApprovals] = useState<Approval[]>([]);
+  const [events, setEvents] = useState<AuditEvent[]>([]);
+  const [reviewer, setReviewer] = useState("");
+  const [error, setError] = useState("");
+  const [updated, setUpdated] = useState("");
+
+  const load = useCallback(async () => {
+    try {
+      setError("");
+      const response = await fetch(`/api/approvals?status=${status}`, { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not load approvals.");
+      setApprovals(data.requests.requests || []);
+      setReviewer(data.requests.reviewer || "");
+      setEvents(data.audit.events || []);
+      setUpdated(new Date().toLocaleTimeString());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load approvals.");
+    }
+  }, [status]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const pending = approvals.filter(item => item.status === "pending").length;
+  const approved = approvals.filter(item => item.status === "approved").length;
+  const rejected = approvals.filter(item => item.status === "rejected").length;
+
+  return (
+    <main className="app-shell">
+      <aside className="sidebar">
+        <div className="brand"><div className="brand-icon"><ShieldCheck size={22}/></div><div><strong>OPERATIONAL</strong><span>GENIUS</span></div></div>
+        <div className="workspace"><span className="workspace-dot"/> DEMO LOGISTICS CO.</div>
+        <div className="nav-label">WORKSPACE</div>
+        <nav>
+          <Link className="nav-item" href="/">Overview</Link>
+          <Link className="nav-item" href="/shipments">Shipments</Link>
+          <Link className="nav-item active" href="/approvals">Approvals</Link>
+        </nav>
+        <div className="sidebar-bottom"><span className="online-dot"/> Reviewer-authenticated view<span>v0.3.0</span></div>
+      </aside>
+      <section className="main-area">
+        <header className="topbar"><div className="breadcrumb"><Link href="/" style={{color:"inherit",textDecoration:"none"}}>Workspace</Link><span>/</span> Approvals</div><div className="top-actions"><div className="demo-label">HUMAN CONTROL GATE</div></div></header>
+        <div className="content">
+          <section className="welcome"><div><div className="eyebrow"><span/> GOVERNANCE & CONTROL</div><h1>Approvals</h1><p>Reviewer-authenticated approval queue and immutable audit history.</p></div><div className="date-box"><Clock3 size={16}/> Updated {updated || "Loading"}</div></section>
+          <section className="metric-grid">
+            <article className="metric-card"><div className="metric-top"><span>Pending in view</span><Hourglass size={18}/></div><div className="metric-value">{pending}</div><div className="metric-change"><span>Awaiting human decision</span></div></article>
+            <article className="metric-card"><div className="metric-top"><span>Approved in view</span><CheckCircle2 size={18}/></div><div className="metric-value">{approved}</div><div className="metric-change"><span>Decision recorded</span></div></article>
+            <article className="metric-card"><div className="metric-top"><span>Rejected in view</span><XCircle size={18}/></div><div className="metric-value">{rejected}</div><div className="metric-change"><span>Decision recorded</span></div></article>
+            <article className="metric-card"><div className="metric-top"><span>Audit events</span><FileClock size={18}/></div><div className="metric-value">{events.length}</div><div className="metric-change"><span>Latest 50 events</span></div></article>
+          </section>
+          <article className="panel">
+            <div className="panel-heading"><div><h2>Approval Queue</h2><p>{approvals.length} requests · reviewer {reviewer || "—"}</p></div><div style={{display:"flex",gap:12,alignItems:"center"}}><select value={status} onChange={e=>setStatus(e.target.value)} style={{background:"#131e30",color:"#edf3fc",border:"1px solid #30415a",padding:"8px",borderRadius:6}}><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">All requests</option></select><button className="text-button" onClick={load}><RefreshCw size={14}/> Refresh</button></div></div>
+            {error && <p role="alert" style={{color:"#ff9c9c"}}>{error}</p>}
+            <div className="table-wrap"><table><thead><tr><th>APPROVAL</th><th>SHIPMENT</th><th>REQUESTED ACTION</th><th>RATIONALE</th><th>STATUS</th><th>CREATED</th></tr></thead><tbody>
+              {approvals.map(item=><tr key={item.approval_id}><td><strong>#{item.approval_id}</strong></td><td>{item.shipment_id}</td><td>{item.requested_action}</td><td>{item.rationale || "—"}</td><td><span className={"severity "+(item.status==="approved"?"low":item.status==="rejected"?"high":"medium")}>{pretty(item.status)}</span></td><td className="time-cell">{item.created_at ? new Date(item.created_at).toLocaleString() : "—"}</td></tr>)}
+              {!error && approvals.length===0 && <tr><td colSpan={6}>No approval requests in this view.</td></tr>}
+            </tbody></table></div>
+            <div className="recommendation-foot"><ShieldCheck size={15}/> Read-only queue · Decisions are not submitted from this page</div>
+          </article>
+          <article className="panel" style={{marginTop:17}}>
+            <div className="panel-heading"><div><h2>Audit History</h2><p>Recent approval and execution events</p></div></div>
+            <div className="table-wrap"><table><thead><tr><th>EVENT</th><th>ENTITY</th><th>ACTOR</th><th>DETAILS</th><th>RECORDED AT</th></tr></thead><tbody>
+              {events.map(event=><tr key={event.id}><td><strong>{pretty(event.event_type)}</strong></td><td>{event.entity_type} #{event.entity_id}</td><td>{event.actor_id}</td><td>{event.details}</td><td className="time-cell">{event.created_at ? new Date(event.created_at).toLocaleString() : "—"}</td></tr>)}
+              {!error && events.length===0 && <tr><td colSpan={5}>No audit events found.</td></tr>}
+            </tbody></table></div>
+          </article>
+          <footer>OPERATIONAL GENIUS · Stage 12.3 · Human approval governance · Read-only audit workspace</footer>
+          <p style={{color:"#718199",fontSize:10,marginTop:8}}>Reviewer credentials are held server-side and are never sent to browser JavaScript. Approval does not itself execute an action.</p>
+        </div>
+      </section>
+    </main>
+  );
+}

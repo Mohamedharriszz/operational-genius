@@ -1,0 +1,105 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, Clock3, Map, Package, RefreshCw, Truck, AlertTriangle, CheckCircle2 } from "lucide-react";
+
+type Shipment = {
+  id: number;
+  external_id: string;
+  status: string;
+  origin: string;
+  destination: string;
+  carrier: string;
+  promised_delivery?: string | null;
+  actual_delivery?: string | null;
+  source?: string;
+};
+
+type Summary = {
+  total_shipments: number;
+  by_status: Record<string, number>;
+  data_source: string;
+};
+
+const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
+const titleCase = (value: string) => value.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+
+export default function ShipmentsPage() {
+  const [rows, setRows] = useState<Shipment[]>([]);
+  const [summary, setSummary] = useState<Summary | null>(null);
+  const [error, setError] = useState("");
+  const [updated, setUpdated] = useState("");
+
+  async function load() {
+    try {
+      setError("");
+      const [listRes, summaryRes] = await Promise.all([
+        fetch(`${API}/api/v1/shipments?limit=100`, { cache: "no-store" }),
+        fetch(`${API}/api/v1/shipments/summary`, { cache: "no-store" })
+      ]);
+      if (!listRes.ok || !summaryRes.ok) throw new Error("Shipment service returned an unsuccessful response.");
+      const [list, stats] = await Promise.all([listRes.json(), summaryRes.json()]);
+      setRows(Array.isArray(list.shipments) ? list.shipments : []);
+      setSummary(stats);
+      setUpdated(new Date().toLocaleTimeString());
+    } catch {
+      setError("Could not load shipment records. Check the backend connection and try again.");
+    }
+  }
+
+  useEffect(() => {
+    load();
+    const timer = setInterval(load, 30000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <main className="app-shell">
+      <aside className="sidebar">
+        <div className="brand"><div className="brand-icon"><Package size={22}/></div><div><strong>OPERATIONAL</strong><span>GENIUS</span></div></div>
+        <div className="workspace"><span className="workspace-dot"/> DEMO LOGISTICS CO.</div>
+        <div className="nav-label">WORKSPACE</div>
+        <nav>
+          <Link className="nav-item" href="/"> <Package size={18}/> Overview</Link>
+          <Link className="nav-item active" href="/shipments"><Truck size={18}/> Shipments</Link>
+        </nav>
+        <div className="sidebar-bottom"><span className="online-dot"/> Database-backed view<span>v0.2.0</span></div>
+      </aside>
+      <section className="main-area">
+        <header className="topbar">
+          <div className="breadcrumb"><Link href="/" style={{color:"inherit",textDecoration:"none"}}>Workspace</Link><span>/</span> Shipments</div>
+          <div className="top-actions"><div className="demo-label">IMPORTED DEMO DATA</div></div>
+        </header>
+        <div className="content">
+          <section className="welcome">
+            <div><div className="eyebrow"><span/> DATABASE OPERATIONS</div><h1>Shipments</h1><p>Shipment records retrieved directly from the deployed operational database.</p></div>
+            <div className="date-box"><Clock3 size={16}/> Updated {updated || "Loading"}</div>
+          </section>
+          <section className="metric-grid">
+            {[
+              {label:"Total Shipments",value:summary?.total_shipments ?? "—",icon:Package},
+              {label:"In Transit",value:summary?.by_status?.in_transit ?? 0,icon:Truck},
+              {label:"Delayed",value:summary?.by_status?.delayed ?? 0,icon:AlertTriangle},
+              {label:"Delivered",value:summary?.by_status?.delivered ?? 0,icon:CheckCircle2}
+            ].map(item => { const Icon=item.icon; return <article className="metric-card" key={item.label}><div className="metric-top"><span>{item.label}</span><div className="metric-icon"><Icon size={18}/></div></div><div className="metric-value">{item.value}</div><div className="metric-change"><span>Database records</span></div></article>; })}
+          </section>
+          <article className="panel">
+            <div className="panel-heading"><div><h2>Shipment Register</h2><p>{rows.length} records returned by the backend · auto-refreshes every 30 seconds</p></div><button className="text-button" onClick={load}><RefreshCw size={14} style={{verticalAlign:"middle",marginRight:5}}/>Refresh</button></div>
+            {error && <p role="alert" style={{color:"#ff9c9c"}}>{error}</p>}
+            <div className="table-wrap"><table>
+              <thead><tr><th>SHIPMENT ID</th><th>ORIGIN</th><th>DESTINATION</th><th>CARRIER</th><th>STATUS</th><th>PROMISED DELIVERY</th><th>SOURCE</th></tr></thead>
+              <tbody>
+                {rows.map(row=><tr key={row.id}><td><strong>{row.external_id}</strong></td><td>{row.origin}</td><td>{row.destination}</td><td>{row.carrier}</td><td><span className={"severity "+(row.status==="delayed"?"high":row.status==="delivered"?"low":"medium")}>{titleCase(row.status)}</span></td><td>{row.promised_delivery || "—"}</td><td>{row.source || "database"}</td></tr>)}
+                {!error && rows.length===0 && <tr><td colSpan={7}>No shipment records found.</td></tr>}
+              </tbody>
+            </table></div>
+            <div className="recommendation-foot"><Map size={15}/> Read-only shipment register · No operational action executed</div>
+          </article>
+          <footer>OPERATIONAL GENIUS · Stage 12.2 · Database-backed shipment workspace · Imported demo records</footer>
+          <p style={{color:"#718199",fontSize:"10px",marginTop:"8px"}}>Data source: {summary?.data_source || "Checking backend"}</p>
+        </div>
+      </section>
+    </main>
+  );
+}

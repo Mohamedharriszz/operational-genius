@@ -7,7 +7,6 @@ import hashlib
 import numpy as np
 import faiss
 from pypdf import PdfReader
-from sentence_transformers import SentenceTransformer
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 KNOWLEDGE_DIR = BASE_DIR / "knowledge_base"
@@ -25,9 +24,11 @@ _model = None
 
 
 def get_model():
+    """Load the embedding model only when an RAG operation needs it."""
     global _model
     if _model is None:
-        _model = SentenceTransformer(MODEL_NAME)
+        from sentence_transformers import SentenceTransformer
+        _model = SentenceTransformer(MODEL_NAME, device="cpu")
     return _model
 
 
@@ -57,7 +58,7 @@ def extract_document(path: Path):
 
 
 def chunk_text(text: str, chunk_size: int = 1000, overlap: int = 150):
-    text = re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\\s+", " ", text).strip()
 
     if not text:
         return []

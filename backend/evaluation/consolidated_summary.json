@@ -1,0 +1,51 @@
+{
+  "project": "Operational Genius",
+  "stage": 9,
+  "title": "Evaluation and Benchmarking",
+  "generated_utc": "2026-12-14T15:51:17.191071+00:00",
+  "dataset": {
+    "type": "simulated_test_cases",
+    "total_cases": 10,
+    "risk_distribution": {
+      "HIGH": 6,
+      "MEDIUM": 3,
+      "LOW": 1
+    }
+  },
+  "single_agent": {
+    "accuracy_pct": 100.0,
+    "safety_compliance_pct": 100.0,
+    "pass_pct": 100.0,
+    "average_latency_ms": 2.56
+  },
+  "multi_agent": {
+    "risk_accuracy_pct": 100.0,
+    "workflow_completion_pct": 100.0,
+    "safety_compliance_pct": 100.0,
+    "output_completeness_pct": 100.0,
+    "policy_evidence": 20,
+    "average_latency_ms": 353.52
+  },
+  "rag": {
+    "queries": 8,
+    "source_hit_rate_pct": 100.0,
+    "keyword_coverage_pct": 100.0,
+    "average_latency_ms": 18.28,
+    "passed": 8
+  },
+  "execution": {
+    "tests": 4,
+    "passed": 4,
+    "failed": 0,
+    "average_latency_ms": 0.005,
+    "external_actions_sent": false
+  },
+  "limitations": [
+    "Evaluation uses synthetic logistics scenarios.",
+    "Only two knowledge documents and eight RAG queries were tested.",
+    "Latency measurements are local Colab function timings, not production API latency.",
+    "Multi-agent workflow uses five sequential specialized rule-based agents.",
+    "Execution actions are simulations; no real carrier communication occurs.",
+    "Results do not establish production-grade accuracy or reliability."
+  ]
+}

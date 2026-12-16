@@ -1,0 +1,78 @@
+node_modules/
+.next/
+out/
+dist/
+build/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+.pytest_cache/
+
+# Operational Genius deployment safety
+**/.env
+**/.env.*
+!**/.env.example
+/backend/operational_genius.db
+**/operational_genius.db
+*.db
+*.sqlite
+*.sqlite3
+*.pyc
+*.stage*_backup
+*.stage*_original
+*Backups/
+*backups/
+*.zip
+.neon
+
+# Neon and deployment secrets
+!.env.*.example
+
+# Environment files and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Databases and local runtime files
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Frontend dependencies and builds
+node_modules/
+.next/
+out/
+
+# Backups and generated archives
+*.zip
+
+# Neon CLI local tooling (not required by application runtime)
+.agents/
+.neon/
+neon.ts
+skills-lock.json
+/node_modules/
+/package.json
+/package-lock.json
+
+# Internal development and validation reports
+/STAGE*.json
+
+# Local credentials
+.env.local
+
+# Runtime event logs
+*.jsonl

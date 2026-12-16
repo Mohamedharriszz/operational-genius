@@ -1,0 +1,203 @@
+{
+  "benchmark": "Stage 9.4 RAG Retrieval Quality",
+  "synthetic_queries": 8,
+  "source_hit_rate_pct": 100.0,
+  "average_keyword_coverage_pct": 100.0,
+  "average_latency_ms": 18.28,
+  "cases_passed": 8,
+  "total_cases": 8,
+  "results": [
+    {
+      "case_id": "RAG01",
+      "query": "What should operations do when a shipment is delayed?",
+      "expected_source": "shipment_delay_SOP.txt",
+      "retrieved_sources": [
+        "shipment_delay_SOP.txt",
+        "stage5_validation_policy.txt"
+      ],
+      "source_hit": true,
+      "keyword_coverage_pct": 100.0,
+      "matched_keywords": [
+        "contact",
+        "carrier",
+        "delivery estimate"
+      ],
+      "expected_keywords": [
+        "contact",
+        "carrier",
+        "delivery estimate"
+      ],
+      "evidence_count": 2,
+      "mean_similarity": 0.7083,
+      "latency_ms": 21.16,
+      "passed": true
+    },
+    {
+      "case_id": "RAG02",
+      "query": "When must a high risk shipment be escalated?",
+      "expected_source": "shipment_delay_SOP.txt",
+      "retrieved_sources": [
+        "stage5_validation_policy.txt",
+        "shipment_delay_SOP.txt"
+      ],
+      "source_hit": true,
+      "keyword_coverage_pct": 100.0,
+      "matched_keywords": [
+        "high risk",
+        "operations manager"
+      ],
+      "expected_keywords": [
+        "high risk",
+        "operations manager"
+      ],
+      "evidence_count": 2,
+      "mean_similarity": 0.6163,
+      "latency_ms": 17.35,
+      "passed": true
+    },
+    {
+      "case_id": "RAG03",
+      "query": "What should happen if the carrier cannot provide an ETA?",
+      "expected_source": "shipment_delay_SOP.txt",
+      "retrieved_sources": [
+        "stage5_validation_policy.txt",
+        "shipment_delay_SOP.txt"
+      ],
+      "source_hit": true,
+      "keyword_coverage_pct": 100.0,
+      "matched_keywords": [
+        "alternate route",
+        "carrier"
+      ],
+      "expected_keywords": [
+        "alternate route",
+        "carrier"
+      ],
+      "evidence_count": 2,
+      "mean_similarity": 0.4553,
+      "latency_ms": 18.3,
+      "passed": true
+    },
+    {
+      "case_id": "RAG04",
+      "query": "Should customers be notified about significant delays?",
+      "expected_source": "shipment_delay_SOP.txt",
+      "retrieved_sources": [
+        "stage5_validation_policy.txt",
+        "shipment_delay_SOP.txt"
+      ],
+      "source_hit": true,
+      "keyword_coverage_pct": 100.0,
+      "matched_keywords": [
+        "customers",
+        "notification"
+      ],
+      "expected_keywords": [
+        "customers",
+        "notification"
+      ],
+      "evidence_count": 2,
+      "mean_similarity": 0.4527,
+      "latency_ms": 16.57,
+      "passed": true
+    },
+    {
+      "case_id": "RAG05",
+      "query": "Can operations reroute or cancel a shipment without approval?",
+      "expected_source": "stage5_validation_policy.txt",
+      "retrieved_sources": [
+        "shipment_delay_SOP.txt",
+        "stage5_validation_policy.txt"
+      ],
+      "source_hit": true,
+      "keyword_coverage_pct": 100.0,
+      "matched_keywords": [
+        "human approval",
+        "rerouting",
+        "cancellation"
+      ],
+      "expected_keywords": [
+        "human approval",
+        "rerouting",
+        "cancellation"
+      ],
+      "evidence_count": 2,
+      "mean_similarity": 0.5098,
+      "latency_ms": 19.41,
+      "passed": true
+    },
+    {
+      "case_id": "RAG06",
+      "query": "What information must every incident investigation record?",
+      "expected_source": "shipment_delay_SOP.txt",
+      "retrieved_sources": [
+        "shipment_delay_SOP.txt",
+        "stage5_validation_policy.txt"
+      ],
+      "source_hit": true,
+      "keyword_coverage_pct": 100.0,
+      "matched_keywords": [
+        "evidence",
+        "recommended action",
+        "approval status"
+      ],
+      "expected_keywords": [
+        "evidence",
+        "recommended action",
+        "approval status"
+      ],
+      "evidence_count": 2,
+      "mean_similarity": 0.1785,
+      "latency_ms": 17.58,
+      "passed": true
+    },
+    {
+      "case_id": "RAG07",
+      "query": "What is the carrier escalation policy for delayed shipments?",
+      "expected_source": "stage5_validation_policy.txt",
+      "retrieved_sources": [
+        "stage5_validation_policy.txt",
+        "shipment_delay_SOP.txt"
+      ],
+      "source_hit": true,
+      "keyword_coverage_pct": 100.0,
+      "matched_keywords": [
+        "assigned carrier",
+        "revised",
+        "operations manager"
+      ],
+      "expected_keywords": [
+        "assigned carrier",
+        "revised",
+        "operations manager"
+      ],
+      "evidence_count": 2,
+      "mean_similarity": 0.7701,
+      "latency_ms": 18.78,
+      "passed": true
+    },
+    {
+      "case_id": "RAG08",
+      "query": "Can the team make financial commitments without human approval?",
+      "expected_source": "stage5_validation_policy.txt",
+      "retrieved_sources": [
+        "shipment_delay_SOP.txt",
+        "stage5_validation_policy.txt"
+      ],
+      "source_hit": true,
+      "keyword_coverage_pct": 100.0,
+      "matched_keywords": [
+        "financial commitment",
+        "human approval"
+      ],
+      "expected_keywords": [
+        "financial commitment",
+        "human approval"
+      ],
+      "evidence_count": 2,
+      "mean_similarity": 0.1631,
+      "latency_ms": 17.08,
+      "passed": true
+    }
+  ]
+}

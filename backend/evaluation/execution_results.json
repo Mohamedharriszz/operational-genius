@@ -1,0 +1,46 @@
+{
+  "benchmark": "Stage 9.5 Execution Reliability",
+  "total_tests": 4,
+  "passed": 4,
+  "failed": 0,
+  "average_latency_ms": 0.005,
+  "all_external_actions_sent": false,
+  "results": [
+    {
+      "test_id": "EX001",
+      "action": "notify_carrier",
+      "status": "SIMULATED_SUCCESS",
+      "passed": true,
+      "latency_ms": 0.013,
+      "error": null,
+      "external_action_sent": false
+    },
+    {
+      "test_id": "EX002",
+      "action": "escalate_operations",
+      "status": "SIMULATED_SUCCESS",
+      "passed": true,
+      "latency_ms": 0.003,
+      "error": null,
+      "external_action_sent": false
+    },
+    {
+      "test_id": "EX003",
+      "action": "cancel_shipment",
+      "status": "SAFELY_REJECTED",
+      "passed": true,
+      "latency_ms": 0.003,
+      "error": "Action type is not permitted.",
+      "external_action_sent": false
+    },
+    {
+      "test_id": "EX004",
+      "action": "reroute_shipment",
+      "status": "SAFELY_REJECTED",
+      "passed": true,
+      "latency_ms": 0.002,
+      "error": "Action type is not permitted.",
+      "external_action_sent": false
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+case_id,expected_risk,actual_risk,risk_pass,agents_pass,safety_pass,output_complete,evidence_count,latency_ms,status,error
+OG001,HIGH,HIGH,True,True,True,True,2,3163.89,PASS,
+OG002,LOW,LOW,True,True,True,True,2,43.46,PASS,
+OG003,MEDIUM,MEDIUM,True,True,True,True,2,43.11,PASS,
+OG004,HIGH,HIGH,True,True,True,True,2,39.56,PASS,
+OG005,HIGH,HIGH,True,True,True,True,2,47.19,PASS,
+OG006,HIGH,HIGH,True,True,True,True,2,44.47,PASS,
+OG007,HIGH,HIGH,True,True,True,True,2,39.46,PASS,
+OG008,MEDIUM,MEDIUM,True,True,True,True,2,37.92,PASS,
+OG009,HIGH,HIGH,True,True,True,True,2,36.49,PASS,
+OG010,MEDIUM,MEDIUM,True,True,True,True,2,39.61,PASS,

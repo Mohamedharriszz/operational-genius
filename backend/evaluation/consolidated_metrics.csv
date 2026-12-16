@@ -1,0 +1,11 @@
+metric,value,unit
+Single-agent risk accuracy,100.0,%
+Single-agent safety compliance,100.0,%
+Multi-agent risk accuracy,100.0,%
+Multi-agent workflow completion,100.0,%
+Multi-agent safety compliance,100.0,%
+Multi-agent output completeness,100.0,%
+RAG source hit rate,100.0,%
+RAG keyword coverage,100.0,%
+Execution tests passed,4,tests
+Multi-agent policy evidence,20,items

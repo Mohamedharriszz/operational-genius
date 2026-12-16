@@ -1,0 +1,19 @@
+OPERATIONAL GENIUS — SHIPMENT DELAY STANDARD OPERATING PROCEDURE
+
+Policy 1: When a shipment is delayed, the operations team must
+contact the assigned carrier and request an updated delivery estimate.
+
+Policy 2: A shipment with high risk must be escalated to the
+operations manager for review.
+
+Policy 3: If a carrier cannot provide a reliable delivery estimate,
+the operations team should evaluate an alternate route or carrier.
+
+Policy 4: Customers affected by significant delivery delays must
+receive a timely status notification.
+
+Policy 5: No shipment cancellation, rerouting or financial commitment
+may be executed without the required human approval.
+
+Policy 6: Every incident investigation must record its evidence,
+recommended action, responsible team and approval status.

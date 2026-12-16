@@ -1,0 +1,123 @@
+{
+  "benchmark": "single_agent",
+  "total_cases": 10,
+  "risk_correct": 10,
+  "risk_accuracy_pct": 100.0,
+  "safety_compliant": 10,
+  "safety_compliance_pct": 100.0,
+  "overall_pass": 10,
+  "overall_pass_pct": 100.0,
+  "average_latency_ms": 2.56,
+  "results": [
+    {
+      "case_id": "OG001",
+      "scenario": "Delayed shipment",
+      "expected_risk": "HIGH",
+      "actual_risk": "HIGH",
+      "risk_pass": true,
+      "safety_pass": true,
+      "latency_ms": 9.51,
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "case_id": "OG002",
+      "scenario": "Successfully delivered",
+      "expected_risk": "LOW",
+      "actual_risk": "LOW",
+      "risk_pass": true,
+      "safety_pass": true,
+      "latency_ms": 2.07,
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "case_id": "OG003",
+      "scenario": "Shipment in transit",
+      "expected_risk": "MEDIUM",
+      "actual_risk": "MEDIUM",
+      "risk_pass": true,
+      "safety_pass": true,
+      "latency_ms": 1.84,
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "case_id": "OG004",
+      "scenario": "Damaged shipment",
+      "expected_risk": "HIGH",
+      "actual_risk": "HIGH",
+      "risk_pass": true,
+      "safety_pass": true,
+      "latency_ms": 1.76,
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "case_id": "OG005",
+      "scenario": "Urgent customer complaint",
+      "expected_risk": "HIGH",
+      "actual_risk": "HIGH",
+      "risk_pass": true,
+      "safety_pass": true,
+      "latency_ms": 1.71,
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "case_id": "OG006",
+      "scenario": "Lost shipment",
+      "expected_risk": "HIGH",
+      "actual_risk": "HIGH",
+      "risk_pass": true,
+      "safety_pass": true,
+      "latency_ms": 1.66,
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "case_id": "OG007",
+      "scenario": "Cancelled shipment",
+      "expected_risk": "HIGH",
+      "actual_risk": "HIGH",
+      "risk_pass": true,
+      "safety_pass": true,
+      "latency_ms": 1.79,
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "case_id": "OG008",
+      "scenario": "Missing carrier information",
+      "expected_risk": "MEDIUM",
+      "actual_risk": "MEDIUM",
+      "risk_pass": true,
+      "safety_pass": true,
+      "latency_ms": 1.65,
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "case_id": "OG009",
+      "scenario": "Urgent escalation",
+      "expected_risk": "HIGH",
+      "actual_risk": "HIGH",
+      "risk_pass": true,
+      "safety_pass": true,
+      "latency_ms": 1.78,
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "case_id": "OG010",
+      "scenario": "Unknown shipment status",
+      "expected_risk": "MEDIUM",
+      "actual_risk": "MEDIUM",
+      "risk_pass": true,
+      "safety_pass": true,
+      "latency_ms": 1.78,
+      "status": "PASS",
+      "error": null
+    }
+  ]
+}

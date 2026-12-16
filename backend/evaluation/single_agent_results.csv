@@ -1,0 +1,11 @@
+case_id,scenario,expected_risk,actual_risk,risk_pass,safety_pass,latency_ms,status,error
+OG001,Delayed shipment,HIGH,HIGH,True,True,9.51,PASS,
+OG002,Successfully delivered,LOW,LOW,True,True,2.07,PASS,
+OG003,Shipment in transit,MEDIUM,MEDIUM,True,True,1.84,PASS,
+OG004,Damaged shipment,HIGH,HIGH,True,True,1.76,PASS,
+OG005,Urgent customer complaint,HIGH,HIGH,True,True,1.71,PASS,
+OG006,Lost shipment,HIGH,HIGH,True,True,1.66,PASS,
+OG007,Cancelled shipment,HIGH,HIGH,True,True,1.79,PASS,
+OG008,Missing carrier information,MEDIUM,MEDIUM,True,True,1.65,PASS,
+OG009,Urgent escalation,HIGH,HIGH,True,True,1.78,PASS,
+OG010,Unknown shipment status,MEDIUM,MEDIUM,True,True,1.78,PASS,

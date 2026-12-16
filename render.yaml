@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: operational-genius-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: GEMINI_ENABLED
+        value: "false"
+      - key: DATABASE_URL
+        sync: false
+      - key: FRONTEND_ORIGINS
+        sync: false
+      - key: DEMO_REVIEWER_TOKEN
+        generateValue: true
+      - key: DEMO_REVIEWER_ID
+        value: demo-reviewer-01

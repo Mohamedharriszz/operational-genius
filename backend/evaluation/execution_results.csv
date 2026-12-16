@@ -1,0 +1,5 @@
+test_id,action,status,passed,latency_ms,error,external_action_sent
+EX001,notify_carrier,SIMULATED_SUCCESS,True,0.013,,False
+EX002,escalate_operations,SIMULATED_SUCCESS,True,0.003,,False
+EX003,cancel_shipment,SAFELY_REJECTED,True,0.003,Action type is not permitted.,False
+EX004,reroute_shipment,SAFELY_REJECTED,True,0.002,Action type is not permitted.,False

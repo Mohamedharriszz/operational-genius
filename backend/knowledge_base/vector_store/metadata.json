@@ -1,0 +1,16 @@
+[
+  {
+    "chunk_id": "d29af4e9fb3f48936d1e",
+    "document": "shipment_delay_SOP.txt",
+    "page": 1,
+    "chunk_number": 1,
+    "text": "OPERATIONAL GENIUS — SHIPMENT DELAY STANDARD OPERATING PROCEDURE Policy 1: When a shipment is delayed, the operations team must contact the assigned carrier and request an updated delivery estimate. Policy 2: A shipment with high risk must be escalated to the operations manager for review. Policy 3: If a carrier cannot provide a reliable delivery estimate, the operations team should evaluate an alternate route or carrier. Policy 4: Customers affected by significant delivery delays must receive a timely status notification. Policy 5: No shipment cancellation, rerouting or financial commitment may be executed without the required human approval. Policy 6: Every incident investigation must record its evidence, recommended action, responsible team and approval status."
+  },
+  {
+    "chunk_id": "ff20a322fecd7377c2a9",
+    "document": "stage5_validation_policy.txt",
+    "page": 1,
+    "chunk_number": 1,
+    "text": "OPERATIONAL GENIUS — CARRIER ESCALATION POLICY When a shipment is delayed, contact the assigned carrier and request a revised estimated delivery time. If the carrier cannot provide a reliable estimate, the operations team must investigate alternative routes. High-risk shipments must be escalated to the operations manager. Customers affected by significant delays must be notified. No rerouting, cancellation, or financial commitment may occur without human approval."
+  }
+]

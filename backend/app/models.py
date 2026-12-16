@@ -1,0 +1,65 @@
+from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey
+from sqlalchemy.sql import func
+from app.database import Base
+
+class Shipment(Base):
+    __tablename__ = "shipments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    external_id = Column(String(150), unique=True, index=True, nullable=False)
+    status = Column(String(80), default="unknown")
+    origin = Column(String(200), default="Unknown")
+    destination = Column(String(200), default="Unknown")
+    carrier = Column(String(150), default="Unknown")
+    promised_delivery = Column(String(80), nullable=True)
+    actual_delivery = Column(String(80), nullable=True)
+    source = Column(String(100), default="csv_upload")
+    raw_record = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class ApprovalRequest(Base):
+    __tablename__ = "approval_requests"
+
+    id = Column(Integer, primary_key=True, index=True)
+    shipment_id = Column(String(150), index=True, nullable=False)
+    requested_action = Column(Text, nullable=False)
+    rationale = Column(Text, nullable=True)
+    status = Column(String(30), default="pending", nullable=False)
+    requested_by = Column(String(100), default="operations_agent")
+    reviewer_id = Column(String(100), nullable=True)
+    reviewer_comment = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    reviewed_at = Column(DateTime(timezone=True), nullable=True)
+
+
+class AuditEvent(Base):
+    __tablename__ = "audit_events"
+
+    id = Column(Integer, primary_key=True, index=True)
+    event_type = Column(String(100), nullable=False)
+    entity_type = Column(String(100), nullable=False)
+    entity_id = Column(String(150), nullable=False, index=True)
+    actor_id = Column(String(100), nullable=False)
+    details = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class ExecutionRecord(Base):
+    __tablename__ = "execution_records"
+
+    id = Column(Integer, primary_key=True, index=True)
+    approval_id = Column(
+        Integer,
+        ForeignKey("approval_requests.id"),
+        unique=True,
+        nullable=False
+    )
+    idempotency_key = Column(String(200), unique=True, nullable=False)
+    action_type = Column(String(100), nullable=False)
+    status = Column(String(30), default="pending", nullable=False)
+    attempt_count = Column(Integer, default=0, nullable=False)
+    result = Column(Text, nullable=True)
+    error_message = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())

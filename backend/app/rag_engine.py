@@ -58,7 +58,7 @@ def extract_document(path: Path):
 
 
 def chunk_text(text: str, chunk_size: int = 1000, overlap: int = 150):
-    text = re.sub(r"\\s+", " ", text).strip()
+    text = re.sub(r"\s+", " ", text).strip()
 
     if not text:
         return []

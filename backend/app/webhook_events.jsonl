@@ -1,0 +1,1 @@
+{"provider": "demo-carrier", "received_at": "2026-12-14T15:01:51.548080+00:00", "payload": {"event": "shipment.delayed", "shipment_id": "OG-RECOVERY-TEST", "status": "delayed"}}

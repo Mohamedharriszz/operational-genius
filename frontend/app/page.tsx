@@ -32,7 +32,7 @@ const emptyMetrics: Metric[] = [
 ];
 
 function titleCase(value: string) {
-  return value.replace(/_/g, " ").replace(/\\b\\w/g, (char) => char.toUpperCase());
+  return value.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
 export default function Home() {
@@ -44,7 +44,7 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
-    const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\\/+$/, "");
+    const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 
     async function refreshDashboard() {
       try {

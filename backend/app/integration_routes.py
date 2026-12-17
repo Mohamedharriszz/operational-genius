@@ -83,7 +83,7 @@ def external_get(url, params=None):
 
             raise HTTPException(
                 status_code=502,
-                detail="External provider returned an HTTP error"
+                detail=f"External provider returned HTTP {status} after retries"
             )
 
         except requests.RequestException:

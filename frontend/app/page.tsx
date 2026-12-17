@@ -45,21 +45,13 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
-    const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
-
     async function refreshDashboard() {
       try {
-        const [summaryResponse, shipmentsResponse] = await Promise.all([
-          fetch(`${apiBase}/api/v1/shipments/summary`, { cache: "no-store" }),
-          fetch(`${apiBase}/api/v1/shipments?limit=10`, { cache: "no-store" })
-        ]);
-
-        if (!summaryResponse.ok || !shipmentsResponse.ok) {
-          throw new Error("Shipment API returned an unsuccessful response");
-        }
-
-        const summary = await summaryResponse.json();
-        const shipmentPayload = await shipmentsResponse.json();
+        const response = await fetch("/api/dashboard", { cache: "no-store" });
+        if (!response.ok) throw new Error("Dashboard API returned an unsuccessful response");
+        const payload = await response.json();
+        const summary = payload.summary;
+        const shipmentPayload = { shipments: payload.shipments };
         if (!active) return;
 
         const statuses = summary.by_status || {};

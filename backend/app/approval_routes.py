@@ -28,7 +28,7 @@ class ApprovalCreate(BaseModel):
 
 class ApprovalDecision(BaseModel):
     decision: Literal["approved", "rejected"]
-    comment: str = Field(default="", max_length=2000)
+    comment: str = Field(min_length=1, max_length=2000)
 
 
 def verify_reviewer(token: str | None):
@@ -171,6 +171,8 @@ def decide_approval(
     )
 ):
     reviewer_id = verify_reviewer(reviewer_token)
+    if not payload.comment.strip():
+        raise HTTPException(status_code=422, detail="A reviewer comment is required.")
     db = SessionLocal()
 
     try:

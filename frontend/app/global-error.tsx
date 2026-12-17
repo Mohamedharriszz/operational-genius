@@ -11,7 +11,9 @@ export default function GlobalError({
   reset: () => void
 }) {
   useEffect(() => {
-    posthog.captureException(error);
+    const knownErrorTypes = ["TypeError", "ReferenceError", "RangeError", "SyntaxError"];
+    const errorType = knownErrorTypes.includes(error.name) ? error.name : "OtherError";
+    posthog.capture("app_global_error_boundary_triggered", { error_type: errorType });
   }, [error]);
 
   return (

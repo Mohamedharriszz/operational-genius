@@ -21,34 +21,48 @@ export default function IntegrationsPage() {
   const refresh = useCallback(async () => {
     if (running.current) return;
     running.current = true;
-    setLoading(true); setError("");
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 18000);
-    const get = async (path: string) => {
-      const r = await fetch(API + path, { cache: "no-store", signal: controller.signal });
-      if (!r.ok) throw new Error(path + " returned " + r.status);
-      return r.json();
-    };
-    const probe = async (name: string, path: string, detail: (data: ApiData) => string, status: (data: ApiData) => string = () => "healthy"): Promise<Check> => {
-      try { const data = asRecord(await get(path)); return { name, status: status(data), detail: detail(data), checkedAt: typeof data.checked_at === "string" ? data.checked_at : typeof data.retrieved_at === "string" ? data.retrieved_at : undefined }; }
-      catch (e) { return { name, status: "unavailable", detail: e instanceof Error ? e.message : "Health check failed" }; }
+    setLoading(true);
+    setError("");
+    const definitions = [
+      { name: "Operational database", path: "/api/v1/shipments/summary", detail: (d: ApiData) => `${String(d.total_shipments ?? 0)} shipment records · ${String(d.data_source || "backend")}` },
+      { name: "Open-Meteo Weather", path: "/api/v1/integrations/weather?latitude=13.0827&longitude=80.2707", detail: (d: ApiData) => { const weather = asRecord(d.weather); const units = asRecord(d.units); return `Live weather API · ${String(weather.temperature_2m ?? "—")} ${String(units.temperature_2m || "°C")} · Chennai test location`; } },
+      { name: "OSRM Routing", path: "/api/v1/integrations/routes?start_lat=13.0827&start_lon=80.2707&end_lat=12.9716&end_lon=77.5946", detail: (d: ApiData) => `Chennai → Bengaluru · ${String(d.distance_km ?? "—")} km · ${String(d.duration_minutes ?? "—")} min · public demo service` },
+      { name: "LangGraph AI agent", path: "/api/v1/agents/status", detail: (d: ApiData) => `${String(d.framework || d.agent || "Agent framework")} · human approval required · automatic execution ${d.automatic_execution ? "enabled" : "disabled"}`, status: (d: ApiData) => String(d.status || "unavailable") },
+      { name: "Knowledge retrieval", path: "/api/v1/knowledge/status", detail: (d: ApiData) => `${String(d.document_count ?? 0)} documents · ${String(d.chunk_count ?? 0)} chunks · ${String(d.retrieval_engine || "retrieval")}`, status: (d: ApiData) => d.indexed ? "indexed" : "available" },
+      { name: "Observability", path: "/api/v1/observability/health", detail: (d: ApiData) => `API monitoring endpoint · ${String(d.service || "Operational Genius")}`, status: (d: ApiData) => String(d.status || "unavailable") },
+      { name: "Integration registry", path: "/api/v1/integrations", detail: (d: ApiData) => `${Array.isArray(d.integrations) ? d.integrations.length : 0} configured connectors listed · registry metadata`, status: () => "available" }
+    ];
+    setChecks(definitions.map(item => ({ name: item.name, status: "checking", detail: "Checking backend endpoint…" })));
+    const probe = async (item: typeof definitions[number]): Promise<Check> => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      try {
+        const response = await fetch(API + item.path, { cache: "no-store", signal: controller.signal });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = asRecord(await response.json());
+        return {
+          name: item.name,
+          status: item.status ? item.status(data) : "healthy",
+          detail: item.detail(data),
+          checkedAt: typeof data.checked_at === "string" ? data.checked_at : typeof data.retrieved_at === "string" ? data.retrieved_at : undefined
+        };
+      } catch (e) {
+        return { name: item.name, status: "unavailable", detail: e instanceof Error && e.name === "AbortError" ? "Timed out after 10 seconds" : e instanceof Error ? e.message : "Health check failed" };
+      } finally {
+        clearTimeout(timeout);
+      }
     };
     try {
-      const results = await Promise.all([
-        probe("Operational database", "/api/v1/shipments/summary", d => `${String(d.total_shipments ?? 0)} shipment records · ${String(d.data_source || "backend")}`),
-        probe("Open-Meteo Weather", "/api/v1/integrations/weather?latitude=13.0827&longitude=80.2707", d => { const weather = asRecord(d.weather); const units = asRecord(d.units); return `Live weather API · ${String(weather.temperature_2m ?? "—")} ${String(units.temperature_2m || "°C")} · Chennai test location`; }),
-        probe("OSRM Routing", "/api/v1/integrations/routes?start_lat=13.0827&start_lon=80.2707&end_lat=12.9716&end_lon=77.5946", d => `Chennai → Bengaluru · ${String(d.distance_km ?? "—")} km · ${String(d.duration_minutes ?? "—")} min · public demo service`),
-        probe("LangGraph AI agent", "/api/v1/agents/status", d => `${String(d.framework || "Agent framework")} · human approval required · automatic execution ${d.automatic_execution ? "enabled" : "disabled"}`, d => String(d.status || "unavailable")),
-        probe("Knowledge retrieval", "/api/v1/knowledge/status", d => `${String(d.document_count ?? 0)} documents · ${String(d.chunk_count ?? 0)} chunks · ${String(d.retrieval_engine || "retrieval")}`, d => d.indexed ? "indexed" : "available"),
-        probe("Observability", "/api/v1/observability/health", d => `API monitoring endpoint · ${String(d.service || "Operational Genius")}`, d => String(d.status || "unavailable")),
-        probe("Integration registry", "/api/v1/integrations", d => `${Array.isArray(d.integrations) ? d.integrations.length : 0} configured connectors listed · registry metadata`, () => "available")
-      ]);
-      setChecks(results);
+      await Promise.all(definitions.map(async (item, index) => {
+        const result = await probe(item);
+        setChecks(current => current.map((check, i) => i === index ? result : check));
+      }));
       setUpdated(new Date().toLocaleTimeString());
-      if (results.every(x => x.status === "unavailable")) setError("No integration health endpoints responded.");
-    } catch {
-      setError("Could not complete the integration health checks.");
-    } finally { clearTimeout(timeout); running.current = false; setLoading(false); }
+      setError("Some checks may be unavailable if the backend or a public provider is slow. Use Run checks to retry.");
+    } finally {
+      running.current = false;
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => { void refresh(); }, [refresh]);
@@ -92,7 +106,7 @@ export default function IntegrationsPage() {
               {checks.map((item) => <div className="integration-row" key={item.name}>
                 <div className="integration-icon">{item.name.includes("Weather") ? <Cloud size={19}/> : item.name.includes("Routing") ? <Route size={19}/> : item.name.includes("database") ? <Database size={19}/> : item.name.includes("agent") ? <Bot size={19}/> : item.name.includes("Knowledge") ? <BookOpen size={19}/> : <Activity size={19}/>}</div>
                 <div className="integration-copy"><strong>{item.name}</strong><p>{item.detail}</p></div>
-                <span className={"integration-status " + (isHealthy(item.status) ? "ok" : "bad")}>{label(item.status)}</span>
+                <span className={"integration-status " + (isHealthy(item.status) ? "ok" : "bad")}>{item.status === "checking" ? "Checking" : label(item.status)}</span>
               </div>)}
               {checks.length===0 && <p style={{color:"#8996aa"}}>Waiting for health-check results…</p>}
             </div>

@@ -100,7 +100,7 @@ export default function Home() {
         <div className="nav-label">WORKSPACE</div>
         <nav>
           <Link href="/" className="nav-item active"><LayoutDashboard size={18}/> Overview</Link>
-          <a className="nav-item"><Activity size={18}/> AI Operations</a>
+          <Link href="/ai-operations" className="nav-item"><Activity size={18}/> AI Operations</Link>
           <a className="nav-item"><AlertTriangle size={18}/> Incidents</a>
           <a className="nav-item"><Workflow size={18}/> Agent Studio</a>
           <Link href="/approvals" className="nav-item"><ShieldCheck size={18}/> Approvals</Link>

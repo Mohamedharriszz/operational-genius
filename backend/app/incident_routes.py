@@ -1,8 +1,10 @@
 import json
+import os
+import secrets
 from uuid import uuid4
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Header
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -17,6 +19,20 @@ class IncidentCreate(BaseModel):
     severity: Literal["low", "medium", "high"] = "medium"
     description: str = Field(default="", max_length=5000)
     shipment_id: str | None = Field(default=None, max_length=150)
+
+
+class IncidentStatusUpdate(BaseModel):
+    status: Literal["new", "open", "investigating", "resolved"]
+    comment: str = Field(min_length=1, max_length=1000)
+
+
+def verify_incident_reviewer(token: str | None):
+    expected = os.getenv("DEMO_REVIEWER_TOKEN")
+    if not expected:
+        raise HTTPException(status_code=503, detail="Reviewer authentication is not configured.")
+    if not token or not secrets.compare_digest(token, expected):
+        raise HTTPException(status_code=401, detail="Invalid reviewer credentials.")
+    return os.getenv("DEMO_REVIEWER_ID", "demo-reviewer-01")
 
 
 def serialize_incident(row: Incident):
@@ -86,4 +102,48 @@ def create_incident(payload: IncidentCreate, db: Session = Depends(get_db)):
         "message": "Incident created and stored in the database.",
         "data_source": "database",
         "incident": serialize_incident(incident)
+    }
+
+
+@router.patch("/{incident_key}/status")
+def update_incident_status(
+    incident_key: str,
+    payload: IncidentStatusUpdate,
+    reviewer_token: str | None = Header(default=None, alias="X-Demo-Reviewer-Token"),
+    db: Session = Depends(get_db)
+):
+    reviewer_id = verify_incident_reviewer(reviewer_token)
+    comment = payload.comment.strip()
+    if not comment:
+        raise HTTPException(status_code=422, detail="A status-change comment is required.")
+
+    incident = db.query(Incident).filter(
+        Incident.incident_key == incident_key
+    ).with_for_update().first()
+    if incident is None:
+        raise HTTPException(status_code=404, detail="Incident not found.")
+    if incident.status == payload.status:
+        raise HTTPException(status_code=409, detail="Incident already has this status.")
+
+    previous_status = incident.status
+    incident.status = payload.status
+    db.add(AuditEvent(
+        event_type="incident_status_changed",
+        entity_type="incident",
+        entity_id=incident.incident_key,
+        actor_id=reviewer_id,
+        details=json.dumps({
+            "previous_status": previous_status,
+            "new_status": payload.status,
+            "comment": comment
+        })
+    ))
+    db.commit()
+    db.refresh(incident)
+
+    return {
+        "message": "Incident status updated and audit event recorded.",
+        "incident": serialize_incident(incident),
+        "reviewer": reviewer_id,
+        "execution_performed": False
     }

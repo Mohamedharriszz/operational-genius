@@ -65,6 +65,7 @@ export default function ApprovalsPage() {
           <Link className="nav-item" href="/shipments">Shipments</Link>
           <Link className="nav-item active" href="/approvals">Approvals</Link>
           <Link className="nav-item" href="/executions">Executions</Link>
+                  <Link className="nav-item" href="/ai-operations">AI Operations</Link>
         </nav>
         <div className="sidebar-bottom"><span className="online-dot"/> Reviewer-authenticated view<span>v0.3.0</span></div>
       </aside>

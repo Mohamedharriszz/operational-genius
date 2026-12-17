@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Activity, AlertTriangle, ArrowLeft, BarChart3, CheckCircle2, Clock3, LayoutDashboard, Map, Package, RefreshCw, ShieldCheck, Truck, Workflow, Zap } from "lucide-react";
+import { Activity, AlertTriangle, BarChart3, CheckCircle2, Clock3, LayoutDashboard, Map as MapIcon, Package, RefreshCw, ShieldCheck, Truck, Workflow, Zap } from "lucide-react";
 
 type Shipment = { external_id: string; status: string; carrier: string; origin: string; destination: string; source?: string };
 type Incident = { incident_key: string; severity: string; status: string; title: string };
@@ -86,7 +86,7 @@ export default function AnalyticsPage() {
           <Link href="/incidents" className="nav-item"><AlertTriangle size={18}/> Incidents</Link>
           <a className="nav-item"><Workflow size={18}/> Agent Studio</a>
           <Link href="/approvals" className="nav-item"><ShieldCheck size={18}/> Approvals</Link>
-          <Link href="/shipments" className="nav-item"><Map size={18}/> Shipments</Link>
+          <Link href="/shipments" className="nav-item"><MapIcon size={18}/> Shipments</Link>
         </nav>
         <div className="nav-label second-label">MANAGEMENT</div>
         <nav><Link href="/integrations" className="nav-item"><Package size={18}/> Integrations</Link><Link href="/analytics" className="nav-item active"><BarChart3 size={18}/> Analytics</Link></nav>

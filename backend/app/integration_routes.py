@@ -9,7 +9,7 @@ import threading
 import time
 
 import requests
-from fastapi import APIRouter, HTTPException, Request, Query
+from fastapi import APIRouter, HTTPException, Request, Query, Header
 
 from .approval_routes import verify_reviewer
 

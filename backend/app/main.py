@@ -124,7 +124,7 @@ def custom_openapi():
         description=(
             app.description
             + "\n\nReviewer-only operations require the "
-            + "\`X-Demo-Reviewer-Token\` header. Obtain this token "
+            + "`X-Demo-Reviewer-Token` header. Obtain this token "
             + "through the application's trusted server-side configuration; "
             + "never expose it in browser code or public clients. "
             + "Execution endpoints perform simulated actions only."

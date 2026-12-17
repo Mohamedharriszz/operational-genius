@@ -379,7 +379,7 @@ async def receive_webhook(provider: str, request: Request):
 
     try:
         with WEBHOOK_FILE.open("a", encoding="utf-8") as file:
-            file.write(json.dumps(event, ensure_ascii=False) + "\\n")
+            file.write(json.dumps(event, ensure_ascii=False) + chr(10))
     except OSError:
         raise HTTPException(status_code=500, detail="Could not store webhook event.")
 

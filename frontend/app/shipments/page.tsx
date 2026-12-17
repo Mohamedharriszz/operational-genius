@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Clock3, Map, Package, RefreshCw, Truck, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { Clock3, Map, Package, RefreshCw, Truck, AlertTriangle, CheckCircle2 } from "lucide-react";
 
 type Shipment = {
   id: number;
@@ -103,13 +103,13 @@ export default function ShipmentsPage() {
             <div className="table-wrap"><table>
               <thead><tr><th>SHIPMENT ID</th><th>ORIGIN</th><th>DESTINATION</th><th>CARRIER</th><th>STATUS</th><th>PROMISED DELIVERY</th><th>SOURCE</th></tr></thead>
               <tbody>
-                {rows.map(row=><tr key={row.id}><td><strong>{row.external_id}</strong></td><td>{row.origin}</td><td>{row.destination}</td><td>{row.carrier}</td><td><span className={"severity "+(row.status==="delayed"?"high":row.status==="delivered"?"low":"medium")}>{titleCase(row.status)}</span></td><td>{row.promised_delivery || "—"}</td><td>{row.source || "database"}</td></tr>)}
+                {rows.map(row=><tr key={row.id}><td><Link href={`/shipments/${encodeURIComponent(row.external_id)}`} style={{color:"#9bbcff",fontWeight:700,textDecoration:"underline"}}>{row.external_id}</Link></td><td>{row.origin}</td><td>{row.destination}</td><td>{row.carrier}</td><td><span className={"severity "+(row.status==="delayed"?"high":row.status==="delivered"?"low":"medium")}>{titleCase(row.status)}</span></td><td>{row.promised_delivery || "—"}</td><td>{row.source || "database"}</td></tr>)}
                 {!error && rows.length===0 && <tr><td colSpan={7}>No shipment records found.</td></tr>}
               </tbody>
             </table></div>
             <div className="recommendation-foot"><Map size={15}/> Read-only shipment register · No operational action executed</div>
           </article>
-          <footer>OPERATIONAL GENIUS · Stage 12.2 · Database-backed shipment workspace · Imported demo records</footer>
+          <footer>OPERATIONAL GENIUS · Stage 12.7 · Shipment intelligence · Imported demo records</footer>
           <p style={{color:"#718199",fontSize:"10px",marginTop:"8px"}}>Data source: {summary?.data_source || "Checking backend"}</p>
         </div>
       </section>

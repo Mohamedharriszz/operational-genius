@@ -20,7 +20,7 @@ class ExternalProviderResilienceTests(unittest.TestCase):
         self.assertEqual(caught.exception.status_code, 503)
         self.assertEqual(mock_get.call_count, 1)
 
-    @patch("app.integration_routes.time.sleep")
+    @patch("time.sleep")
     @patch("app.integration_routes.requests.get")
     def test_temporary_server_error_retries_then_recovers(self, mock_get, _sleep):
         unavailable = Mock(status_code=503)
@@ -33,7 +33,7 @@ class ExternalProviderResilienceTests(unittest.TestCase):
         self.assertEqual(result, {"ok": True})
         self.assertEqual(mock_get.call_count, 2)
 
-    @patch("app.integration_routes.time.sleep")
+    @patch("time.sleep")
     @patch("app.integration_routes.requests.get")
     def test_timeout_retries_then_recovers(self, mock_get, _sleep):
         healthy = Mock(status_code=200)
@@ -45,10 +45,17 @@ class ExternalProviderResilienceTests(unittest.TestCase):
         self.assertEqual(result, {"ok": True})
         self.assertEqual(mock_get.call_count, 2)
 
-    @patch("app.integration_routes.time.sleep")
+    @patch("time.sleep")
     @patch("app.integration_routes.requests.get")
     def test_repeated_server_failure_returns_gateway_error(self, mock_get, _sleep):
-        mock_get.return_value = Mock(status_code=503)
+        responses = []
+        for _ in range(3):
+            response = Mock(status_code=503)
+            response.raise_for_status.side_effect = requests.HTTPError(
+                "upstream unavailable", response=response
+            )
+            responses.append(response)
+        mock_get.side_effect = responses
 
         with self.assertRaises(HTTPException) as caught:
             integration_routes.external_get("https://provider.example/data")

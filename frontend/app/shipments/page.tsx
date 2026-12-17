@@ -63,6 +63,8 @@ export default function ShipmentsPage() {
         <nav>
           <Link className="nav-item" href="/"> <Package size={18}/> Overview</Link>
           <Link className="nav-item active" href="/shipments"><Truck size={18}/> Shipments</Link>
+          <Link className="nav-item" href="/approvals">Approvals</Link>
+          <Link className="nav-item" href="/executions">Executions</Link>
         </nav>
         <div className="sidebar-bottom"><span className="online-dot"/> Database-backed view<span>v0.2.0</span></div>
       </aside>

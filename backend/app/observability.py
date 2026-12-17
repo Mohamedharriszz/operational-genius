@@ -4,13 +4,15 @@ import threading
 import time
 import uuid
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
+from sqlalchemy import func
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.integration_routes import get_provider_metrics
-from app.database import engine
+from app.database import SessionLocal, engine
+from app.models import ApiRequestMetric
 
 
 logger = logging.getLogger("operational_genius")
@@ -24,6 +26,9 @@ if not logger.handlers:
 START_TIME = time.time()
 LOCK = threading.Lock()
 MAX_TRACKED_PATHS = 100
+METRIC_RETENTION_DAYS = 30
+METRIC_CLEANUP_INTERVAL = 500
+_persisted_metric_writes = 0
 
 METRICS = {
     "total_requests": 0,
@@ -43,24 +48,103 @@ def record_ai_event(event):
         METRICS["ai_calls"][event] += 1
 
 
-def get_metrics():
-    with LOCK:
-        requests = METRICS["total_requests"]
-        errors = METRICS["total_errors"]
+def _record_persisted_request(method, path, status_code, latency_ms):
+    """Persist only route templates and request performance metadata; never payloads or query strings."""
+    global _persisted_metric_writes
+    db = SessionLocal()
+    try:
+        db.add(ApiRequestMetric(
+            method=str(method)[:10],
+            path=str(path)[:250],
+            status_code=int(status_code),
+            latency_ms=max(0.0, float(latency_ms)),
+        ))
+        db.commit()
+        _persisted_metric_writes += 1
+        if _persisted_metric_writes % METRIC_CLEANUP_INTERVAL == 0:
+            cutoff = datetime.now(timezone.utc) - timedelta(days=METRIC_RETENTION_DAYS)
+            db.query(ApiRequestMetric).filter(
+                ApiRequestMetric.created_at < cutoff
+            ).delete(synchronize_session=False)
+            db.commit()
+        return True
+    except Exception as exc:
+        db.rollback()
+        logger.warning(json.dumps({
+            "event": "request_metrics_persistence_failed",
+            "error_type": type(exc).__name__,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }))
+        return False
+    finally:
+        db.close()
+
+
+def _database_request_metrics():
+    db = SessionLocal()
+    try:
+        total = db.query(func.count(ApiRequestMetric.id)).scalar() or 0
+        errors = db.query(func.count(ApiRequestMetric.id)).filter(
+            ApiRequestMetric.status_code >= 500
+        ).scalar() or 0
+        average_latency = db.query(func.avg(ApiRequestMetric.latency_ms)).scalar() or 0
+        status_rows = db.query(
+            ApiRequestMetric.status_code,
+            func.count(ApiRequestMetric.id)
+        ).group_by(ApiRequestMetric.status_code).all()
+        path_rows = db.query(
+            ApiRequestMetric.path,
+            func.count(ApiRequestMetric.id).label("request_count")
+        ).group_by(ApiRequestMetric.path).order_by(
+            func.count(ApiRequestMetric.id).desc()
+        ).limit(MAX_TRACKED_PATHS).all()
         return {
-            "service": "Operational Genius",
-            "generated_at": datetime.now(timezone.utc).isoformat(),
-            "uptime_seconds": round(time.time() - START_TIME, 2),
-            "requests": {
+            "total": int(total),
+            "errors": int(errors),
+            "error_rate_percent": round(errors / total * 100, 2) if total else 0,
+            "average_latency_ms": round(float(average_latency), 2),
+            "status_codes": {str(code): int(count) for code, count in status_rows},
+            "paths": {path: int(count) for path, count in path_rows},
+        }
+    finally:
+        db.close()
+
+
+def get_metrics():
+    persistence = "database"
+    try:
+        request_metrics = _database_request_metrics()
+    except Exception as exc:
+        persistence = "process_local_fallback"
+        logger.warning(json.dumps({
+            "event": "request_metrics_database_read_failed",
+            "error_type": type(exc).__name__,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }))
+        with LOCK:
+            requests = METRICS["total_requests"]
+            errors = METRICS["total_errors"]
+            request_metrics = {
                 "total": requests,
                 "errors": errors,
                 "error_rate_percent": round(errors / requests * 100, 2) if requests else 0,
                 "average_latency_ms": round(METRICS["total_latency_ms"] / requests, 2) if requests else 0,
                 "status_codes": dict(METRICS["status_codes"]),
-                "paths": dict(METRICS["paths"])
-            },
-            "ai_calls": dict(METRICS["ai_calls"])
-        }
+                "paths": dict(METRICS["paths"]),
+            }
+
+    with LOCK:
+        ai_calls = dict(METRICS["ai_calls"])
+    return {
+        "service": "Operational Genius",
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "uptime_seconds": round(time.time() - START_TIME, 2),
+        "persistence": persistence,
+        "retention_days": METRIC_RETENTION_DAYS,
+        "requests": request_metrics,
+        "ai_calls": ai_calls,
+        "ai_calls_scope": "process-local counters; reset on restart",
+    }
 
 
 class ObservabilityMiddleware(BaseHTTPMiddleware):
@@ -86,7 +170,9 @@ class ObservabilityMiddleware(BaseHTTPMiddleware):
             raise
         finally:
             latency = (time.perf_counter() - started) * 1000
-            path = request.url.path
+            route = request.scope.get("route")
+            # Route templates avoid storing shipment IDs or other dynamic URL segments.
+            path = getattr(route, "path", None) or "_unmatched"
             with LOCK:
                 METRICS["total_requests"] += 1
                 METRICS["total_latency_ms"] += latency
@@ -98,6 +184,7 @@ class ObservabilityMiddleware(BaseHTTPMiddleware):
                 if status_code >= 500:
                     METRICS["total_errors"] += 1
 
+            _record_persisted_request(request.method, path, status_code, latency)
             logger.info(json.dumps({
                 "event": "http_request",
                 "request_id": request_id,
@@ -156,6 +243,7 @@ def observability_storage():
             "backend": backend,
             "storage_mode": "local_file_database" if backend == "sqlite" else "external_database",
             "durability_verified": False,
+            "request_metrics_persistence": "database-backed with 30-day retention",
             "note": (
                 "SQLite persistence depends on the host filesystem and its durability policy."
                 if backend == "sqlite"
@@ -169,5 +257,4 @@ def observability_storage():
             "error_type": type(exc).__name__,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }))
-        from fastapi import HTTPException
         raise HTTPException(status_code=503, detail="Database connection unavailable") from exc

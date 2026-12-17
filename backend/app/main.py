@@ -123,8 +123,8 @@ def custom_openapi():
         version=app.version,
         description=(
             app.description
-            + "\\n\\nReviewer-only operations require the "
-            + "\\`X-Demo-Reviewer-Token\\` header. Obtain this token "
+            + "\n\nReviewer-only operations require the "
+            + "\`X-Demo-Reviewer-Token\` header. Obtain this token "
             + "through the application's trusted server-side configuration; "
             + "never expose it in browser code or public clients. "
             + "Execution endpoints perform simulated actions only."
@@ -199,7 +199,7 @@ def custom_openapi():
                 operation.setdefault("responses", {}).update(protected_responses)
                 operation["description"] = (
                     (operation.get("description") or "").strip()
-                    + "\\n\\nRequires reviewer authentication."
+                    + "\n\nRequires reviewer authentication."
                 ).strip()
 
             for status_code, response in extra_responses.get(path, {}).items():

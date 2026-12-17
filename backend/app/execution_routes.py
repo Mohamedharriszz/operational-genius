@@ -242,9 +242,16 @@ def execution_status(
                 {
                     "execution_id": row.id,
                     "approval_id": row.approval_id,
+                    "shipment_id": (
+                        db.query(ApprovalRequest.shipment_id)
+                        .filter(ApprovalRequest.id == row.approval_id)
+                        .scalar()
+                    ),
                     "action_type": row.action_type,
                     "status": row.status,
                     "attempt_count": row.attempt_count,
+                    "result": json.loads(row.result) if row.result else None,
+                    "mode": "simulation",
                     "error_message": row.error_message
                 }
                 for row in rows

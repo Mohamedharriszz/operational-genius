@@ -105,6 +105,7 @@ export default function Home() {
           <a className="nav-item"><Workflow size={18}/> Agent Studio</a>
           <Link href="/approvals" className="nav-item"><ShieldCheck size={18}/> Approvals</Link>
           <Link href="/shipments" className="nav-item"><Map size={18}/> Shipments</Link>
+          <Link href="/executions" className="nav-item"><Activity size={18}/> Executions</Link>
         </nav>
         <div className="nav-label second-label">MANAGEMENT</div>
         <nav>

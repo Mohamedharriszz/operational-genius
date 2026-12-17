@@ -1,5 +1,6 @@
 from pathlib import Path
-import shutil
+import re
+import uuid
 
 from fastapi import APIRouter, UploadFile, File, HTTPException, Header
 from pydantic import BaseModel, Field
@@ -17,6 +18,7 @@ router = APIRouter(prefix="/api/v1/knowledge", tags=["Knowledge RAG"])
 
 ALLOWED_EXTENSIONS = {".pdf", ".txt", ".md"}
 MAX_FILE_SIZE = 15 * 1024 * 1024
+UPLOAD_CHUNK_SIZE = 1024 * 1024
 
 
 class KnowledgeQuery(BaseModel):
@@ -35,42 +37,67 @@ async def upload_knowledge_document(
     reviewer_token: str | None = Header(default=None, alias="X-Demo-Reviewer-Token"),
 ):
     verify_reviewer(reviewer_token)
-    filename = Path(file.filename or "").name
-    suffix = Path(filename).suffix.lower()
+    original_filename = Path((file.filename or "").replace("\\\\", "/")).name
+    suffix = Path(original_filename).suffix.lower()
 
-    if not filename or suffix not in ALLOWED_EXTENSIONS:
+    if not original_filename or suffix not in ALLOWED_EXTENSIONS:
         raise HTTPException(
             status_code=400,
             detail="Upload a PDF, TXT or Markdown file."
         )
 
-    destination = UPLOAD_DIR / filename
+    safe_stem = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(original_filename).stem).strip("._")
+    safe_stem = (safe_stem or "document")[:80]
+    stored_name = f"{uuid.uuid4().hex}_{safe_stem}{suffix}"
+    destination = UPLOAD_DIR / stored_name
+    total_bytes = 0
+    created = False
 
     try:
-        content = await file.read()
+        UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+        with destination.open("xb") as output:
+            created = True
+            while True:
+                chunk = await file.read(UPLOAD_CHUNK_SIZE)
+                if not chunk:
+                    break
+                total_bytes += len(chunk)
+                if total_bytes > MAX_FILE_SIZE:
+                    raise HTTPException(
+                        status_code=413,
+                        detail="File exceeds the 15 MB upload limit."
+                    )
+                output.write(chunk)
 
-        if not content:
+        if total_bytes == 0:
             raise HTTPException(status_code=400, detail="Empty file.")
-
-        if len(content) > MAX_FILE_SIZE:
-            raise HTTPException(
-                status_code=413,
-                detail="File exceeds the 15 MB upload limit."
-            )
-
-        destination.write_bytes(content)
 
         try:
             result = ingest_document(destination)
-        except Exception as exc:
-            raise HTTPException(status_code=422, detail=str(exc))
+        except Exception:
+            raise HTTPException(
+                status_code=422,
+                detail="The uploaded document could not be parsed or indexed."
+            )
 
         return {
             "message": "Document indexed successfully",
             "source_type": "user_uploaded_document",
+            "original_filename": original_filename,
             **result
         }
 
+    except HTTPException:
+        if created:
+            destination.unlink(missing_ok=True)
+        raise
+    except OSError:
+        if created:
+            destination.unlink(missing_ok=True)
+        raise HTTPException(
+            status_code=500,
+            detail="The document could not be saved safely."
+        )
     finally:
         await file.close()
 
@@ -92,8 +119,13 @@ def query_knowledge(
             "evidence": results,
             "answer_mode": "retrieval_only"
         }
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc))
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Knowledge retrieval failed. Check server logs."
+        )
+
+
 from .database import SessionLocal
 from .models import Shipment
 
@@ -116,7 +148,7 @@ def investigate_with_knowledge(
         if shipment is None:
             raise HTTPException(
                 status_code=404,
-                detail=f"Shipment {shipment_id} was not found."
+                detail="Shipment not found."
             )
 
         query = (

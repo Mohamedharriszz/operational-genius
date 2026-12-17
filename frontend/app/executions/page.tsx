@@ -58,6 +58,7 @@ export default function ExecutionsPage() {
           <Link className="nav-item" href="/shipments">Shipments</Link>
           <Link className="nav-item" href="/approvals">Approvals</Link>
           <Link className="nav-item active" href="/executions">Executions</Link>
+                  <Link className="nav-item" href="/ai-operations">AI Operations</Link>
         </nav>
         <div className="sidebar-bottom"><span className="online-dot"/> Reviewer-authenticated view<span>v0.4.0</span></div>
       </aside>

@@ -89,7 +89,7 @@ export default function ApprovalsPage() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || `Decision failed (HTTP ${response.status}).`);
-      posthog.capture("approval_decision_recorded", { approval_id: approvalId, decision });
+      posthog.capture("approval_decision_recorded", { decision });
       setNotice(`Request #${approvalId} was ${decision}. No action was executed.`);
       setComments(current => ({ ...current, [approvalId]: "" }));
       await load();

@@ -125,3 +125,8 @@ simulated and does not trigger real-world carrier actions.
 
 Live external data integrations, where configured, are identified
 separately from simulated business records and execution.
+
+
+## Authenticated demo webhooks
+
+The demo webhook receiver requires a provider-specific shared token. Configure `WEBHOOK_SECRET_CARRIER` in the backend environment (Render or local `.env`) and send it in the `X-Webhook-Token` header when posting JSON to `/api/v1/integrations/webhooks/carrier`. Requests must use `Content-Type: application/json` and are limited to 1 MB. Missing configuration fails closed with HTTP 503; invalid tokens return HTTP 401. Listing stored webhook events at `/api/v1/integrations/webhooks/events` requires the normal `X-Demo-Reviewer-Token` reviewer credential. Do not commit either secret. The receiver remains a demonstration integration, not a production carrier integration.

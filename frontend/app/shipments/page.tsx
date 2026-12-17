@@ -30,21 +30,31 @@ export default function ShipmentsPage() {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [error, setError] = useState("");
   const [updated, setUpdated] = useState("");
+  const [loading, setLoading] = useState(false);
 
   async function load() {
+    if (loading) return;
+    setLoading(true);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
     try {
       setError("");
       const [listRes, summaryRes] = await Promise.all([
-        fetch(`${API}/api/v1/shipments?limit=100`, { cache: "no-store" }),
-        fetch(`${API}/api/v1/shipments/summary`, { cache: "no-store" })
+        fetch(`${API}/api/v1/shipments?limit=100`, { cache: "no-store", signal: controller.signal }),
+        fetch(`${API}/api/v1/shipments/summary`, { cache: "no-store", signal: controller.signal })
       ]);
       if (!listRes.ok || !summaryRes.ok) throw new Error("Shipment service returned an unsuccessful response.");
       const [list, stats] = await Promise.all([listRes.json(), summaryRes.json()]);
       setRows(Array.isArray(list.shipments) ? list.shipments : []);
       setSummary(stats);
       setUpdated(new Date().toLocaleTimeString());
-    } catch {
-      setError("Could not load shipment records. Check the backend connection and try again.");
+    } catch (err) {
+      setError(err instanceof Error && err.name === "AbortError"
+        ? "Shipment refresh timed out. Please try again."
+        : "Could not load shipment records. Check the backend connection and try again.");
+    } finally {
+      clearTimeout(timeout);
+      setLoading(false);
     }
   }
 
@@ -88,7 +98,7 @@ export default function ShipmentsPage() {
             ].map(item => { const Icon=item.icon; return <article className="metric-card" key={item.label}><div className="metric-top"><span>{item.label}</span><div className="metric-icon"><Icon size={18}/></div></div><div className="metric-value">{item.value}</div><div className="metric-change"><span>Database records</span></div></article>; })}
           </section>
           <article className="panel">
-            <div className="panel-heading"><div><h2>Shipment Register</h2><p>{rows.length} records returned by the backend · auto-refreshes every 30 seconds</p></div><button className="text-button" onClick={load}><RefreshCw size={14} style={{verticalAlign:"middle",marginRight:5}}/>Refresh</button></div>
+            <div className="panel-heading"><div><h2>Shipment Register</h2><p>{rows.length} records returned by the backend · auto-refreshes every 30 seconds</p></div><button className="text-button" onClick={load} disabled={loading} aria-busy={loading}><RefreshCw size={14} style={{verticalAlign:"middle",marginRight:5}} className={loading ? "animate-spin" : ""}/>{loading ? "Refreshing..." : "Refresh"}</button></div>
             {error && <p role="alert" style={{color:"#ff9c9c"}}>{error}</p>}
             <div className="table-wrap"><table>
               <thead><tr><th>SHIPMENT ID</th><th>ORIGIN</th><th>DESTINATION</th><th>CARRIER</th><th>STATUS</th><th>PROMISED DELIVERY</th><th>SOURCE</th></tr></thead>

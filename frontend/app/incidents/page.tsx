@@ -78,7 +78,7 @@ export default function IncidentsPage() {
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || `Status update failed (HTTP ${response.status}).`);
-      posthog.capture("incident_status_updated", { incident_key: item.incident_key, from_status: item.status, to_status: nextStatus });
+      posthog.capture("incident_status_updated", { from_status: item.status, to_status: nextStatus });
       setMessage(`${item.incident_key} moved to ${titleCase(nextStatus)}. Audit event recorded.`);
       setStatusComments(current => ({ ...current, [item.incident_key]: "" }));
       await load();
@@ -108,7 +108,7 @@ export default function IncidentsPage() {
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.detail || `Could not create incident (HTTP ${response.status}).`);
       const createdKey = payload?.incident?.incident_key || payload?.incident?.id || payload?.incident_key || "record";
-      posthog.capture("incident_created", { incident_key: createdKey, severity, has_shipment: Boolean(shipmentId.trim()) });
+      posthog.capture("incident_created", { severity, has_shipment: Boolean(shipmentId.trim()) });
       setTitle("");
       setDescription("");
       setShipmentId("");

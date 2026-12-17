@@ -66,7 +66,6 @@ export default function AIOperationsPage() {
       if (!response.ok) throw new Error(data.detail || data.error || "Investigation failed.");
       setReport(data);
       posthog.capture("ai_investigation_completed", {
-        shipment_id: data.shipment_id,
         risk_level: data.risk_assessment?.risk_level,
         evidence_count: data.policy_research?.evidence_count ?? 0,
         has_concern: Boolean(concern.trim())
@@ -109,8 +108,6 @@ export default function AIOperationsPage() {
       if (!response.ok) throw new Error(String(data.detail || data.error || "Could not create approval request."));
       setApprovalCreated(true);
       posthog.capture("approval_request_created", {
-        shipment_id: report.shipment_id,
-        approval_id: data.approval_id,
         risk_level: report.risk_assessment?.risk_level
       });
       setNotice(`Approval request #${data.approval_id} created as ${data.status}. No action was executed.`);

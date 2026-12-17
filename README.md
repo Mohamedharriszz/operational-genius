@@ -1,132 +1,118 @@
-# OPERATIONAL GENIUS
+# Operational Genius
 
-Autonomous Enterprise Operations Platform.
+**AI-assisted logistics operations workspace with a human approval gate.**
 
-## Project objective
+Operational Genius demonstrates shipment visibility, incident context, policy retrieval, coordinated specialist agents, human approvals, simulation-only execution, and operational observability.
 
-Build an AI-powered logistics operations platform that can:
-- Ingest shipment and operational events.
-- Investigate operational exceptions.
-- Analyze weather and route context.
-- Coordinate specialized AI agents.
-- Recommend business actions.
-- Request human approval.
-- Execute authorized integrations.
-- Verify outcomes and maintain audit records.
+> **Demo transparency:** shipment and incident records are simulated. Carrier notifications and escalations are simulation-only. The project is not connected to a real carrier or ERP and does not claim a production SLA.
 
-## Technology
+## Capabilities
 
-### Frontend
-- Next.js
-- React
-- TypeScript
-- Responsive CSS
-- Vercel deployment target
+- Next.js workspace for overview, shipments, AI operations, Agent Studio, analytics, and approvals.
+- Five sequential LangGraph roles: shipment risk, policy research, carrier strategy, customer communication, and supervisor.
+- Reviewer-protected PDF, TXT, and Markdown ingestion with BM25 lexical retrieval.
+- Approval requests, reviewer decisions, and audit records.
+- Allow-listed, simulation-only execution after approval.
+- Live Open-Meteo weather/geocoding and public OSRM route estimates (not live traffic).
+- Database-backed API request metrics with 30-day retention; AI/provider counters are process-local and reset on restart.
 
-### Backend
-- Python
-- FastAPI
-- Pydantic
-- REST API
+## Architecture
 
-### Planned capabilities
-- PostgreSQL
-- LangGraph
-- Retrieval-augmented generation
-- MCP tool integration
-- Redis background processing
-- Observability and evaluation
-- Docker and CI/CD
+```text
+Next.js / React
+      | REST API
+      v
+FastAPI service
+  |-- SQLAlchemy: SQLite local / PostgreSQL configured
+  |-- LangGraph: five-agent sequential workflow
+  |-- BM25: document retrieval
+  |-- Reviewer auth / approvals / audit / simulated execution
+  |-- Observability
+  +-- Open-Meteo / OSRM public APIs
+```
 
-## Stage 1
+See [Architecture](docs/ARCHITECTURE.md), [Security model](docs/SECURITY_MODEL.md), and [API and data notes](docs/API_AND_DATA.md).
 
-The first stage provides:
-- Website dashboard foundation.
-- FastAPI backend.
-- API health endpoint.
-- Demo operations metrics.
-- Demo incident endpoints.
-- Initial project documentation.
+## Run locally
 
-## Data transparency
-
-All initial company metrics and incident records are simulated.
-They are not real customer records or live shipment tracking results.
-
-Future stages will introduce public datasets, external APIs
-and real integrations with appropriate access permissions.
-
-## Run the backend
+### Backend (Python 3.13)
 
 ```bash
 cd backend
+python -m venv .venv
+# Linux/macOS
+source .venv/bin/activate
+# Windows PowerShell: .venv\\Scripts\\Activate.ps1
 pip install -r requirements.txt
+cp .env.example .env
+```
+
+Generate a local reviewer token and set it as `DEMO_REVIEWER_TOKEN` in `backend/.env`:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+Start the API:
+
+```bash
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-API documentation:
-`/docs`
+API docs: http://localhost:8000/docs  
+Health: http://localhost:8000/health
 
-Health check:
-`/health`
-
-## Run the frontend
+### Frontend
 
 ```bash
 cd frontend
-npm install
+npm ci
+```
+
+Set `NEXT_PUBLIC_API_URL=http://localhost:8000` in `frontend/.env.local`, then:
+
+```bash
 npm run dev
 ```
 
-Open:
-`http://localhost:3000`
+Open http://localhost:3000.
 
-## Deployment plan
+## Quality checks
 
-- Frontend: Vercel
-- Python API: separate Python-compatible hosting
-- Database: PostgreSQL hosting
-- Background processing: worker service
+From the repository root:
+
+```bash
+python -m compileall -q backend/app backend/tests
+PYTHONPATH=backend python -m unittest discover -s backend/tests -v
+cd frontend
+npm ci
+npm run lint
+npm run build
+```
+
+GitHub Actions runs backend tests and frontend lint/build on relevant pull requests.
+
+## Configuration
+
+- `DATABASE_URL`: optional PostgreSQL URL; SQLite is used locally when absent.
+- `FRONTEND_ORIGINS`: comma-separated allowed browser origins.
+- `DEMO_REVIEWER_TOKEN`: reviewer credential for protected operations.
+- `WEBHOOK_SECRET_CARRIER`: optional provider-specific token for the demo carrier webhook; absent configuration fails closed.
+- `GEMINI_ENABLED=false`: default safe configuration.
+
+Keep secrets in trusted server environment settings. Never commit `.env` files or place secrets in browser-exposed `NEXT_PUBLIC_*` variables.
+
+## Deployment
+
+- API: Render blueprint `render.yaml`, service root `backend`.
+- Frontend: Vercel project root `frontend`; set `NEXT_PUBLIC_API_URL` to the API base URL.
+- Set `FRONTEND_ORIGINS` to the exact deployed frontend origin.
+- CI success, merge status, and production deployment are separate states.
+
+After deployment, run `python scripts/smoke_test.py` against the API. See [Demo runbook](docs/DEMO_RUNBOOK.md), [Release checklist](docs/RELEASE_CHECKLIST.md), and [Pilot readiness](docs/PILOT_READINESS.md).
 
 ## Project status
 
-Stage 1: Foundation implementation.
+Stages 15–17 cover Agent Studio integration, security/comprehensive testing, and portfolio/pilot readiness. The current development branches are validated independently; production deployment remains a separate approval and verification step.
 
-
-## Execution and Demo Safety
-
-Operational Genius currently uses simulated business execution.
-Approval workflows, execution records, carrier notifications, and
-recovery demonstrations do not perform real-world carrier actions
-or modify external business systems.
-
-Human approval is required before the demo execution workflow.
-The demo execution engine records simulated outcomes only.
-
-## Data and Integration Transparency
-
-- Shipment and incident records are demo/simulated business data.
-- Open-Meteo weather and geocoding are public live API integrations.
-- OSRM provides public route estimates, not live traffic data.
-- Gemini integration is optional and disabled by default.
-- Monitoring metrics are currently in-process and reset on restart.
-
-This project is a portfolio demonstration, not a production service
-with a guaranteed uptime or service-level agreement.
-
-
-## Execution and Demo Safety
-
-Operational Genius is demonstrated using simulated business records
-for Demo Logistics Co. Any execution shown in this demonstration is
-simulated and does not trigger real-world carrier actions.
-
-**No real-world carrier actions** are performed by this demo.
-
-Live external data integrations, where configured, are identified
-separately from simulated business records and execution.
-
-
-## Authenticated demo webhooks
-
-The demo webhook receiver requires a provider-specific shared token. Configure `WEBHOOK_SECRET_CARRIER` in the backend environment (Render or local `.env`) and send it in the `X-Webhook-Token` header when posting JSON to `/api/v1/integrations/webhooks/carrier`. Requests must use `Content-Type: application/json` and are limited to 1 MB. Missing configuration fails closed with HTTP 503; invalid tokens return HTTP 401. Listing stored webhook events at `/api/v1/integrations/webhooks/events` requires the normal `X-Demo-Reviewer-Token` reviewer credential. Do not commit either secret. The receiver remains a demonstration integration, not a production carrier integration.
+This is a portfolio demonstration. Confirm data rights, security controls, service contracts, backups, and operational support before adapting it for a real business.

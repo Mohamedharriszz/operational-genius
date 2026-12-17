@@ -32,7 +32,6 @@ jobs:
           import json
           import os
           import time
-          import urllib.error
           import urllib.request
 
           checks = [
@@ -42,7 +41,7 @@ jobs:
               ("observability_readiness", os.environ["BACKEND_URL"] + "/api/v1/observability/readiness"),
               ("provider_telemetry", os.environ["BACKEND_URL"] + "/api/v1/observability/providers"),
               ("integrations_api", os.environ["BACKEND_URL"] + "/api/v1/integrations"),
-    ("database_storage", os.environ["BACKEND_URL"] + "/api/v1/observability/storage"),
+              ("database_storage", os.environ["BACKEND_URL"] + "/api/v1/observability/storage"),
           ]
 
           failures = []
@@ -58,19 +57,22 @@ jobs:
                           body = response.read(1024 * 1024)
                           if response.status != 200:
                               raise RuntimeError(f"HTTP {response.status}")
-                          if name in {"api_health", "observability_readiness", "provider_telemetry", "integrations_api", "database_storage"}:
-                              json.loads(body.decode("utf-8"))
-                          if name == "database_storage":
-                          data = json.loads(body.decode("utf-8"))
-                          if data.get("status") != "connected":
-                              raise RuntimeError("database connection is not healthy")
-                      if name == "observability_readiness":
+                          data = None
+                          if name in {
+                              "api_health",
+                              "observability_readiness",
+                              "provider_telemetry",
+                              "integrations_api",
+                              "database_storage",
+                          }:
                               data = json.loads(body.decode("utf-8"))
-                              if data.get("status") != "ready":
-                                  raise RuntimeError(f"readiness status={data.get('status')!r}")
-                          print(f"PASS {name}: HTTP 200 (attempt {attempt})")
-                          last_error = None
-                          break
+                          if name == "observability_readiness" and data.get("status") != "ready":
+                              raise RuntimeError(f"readiness status={data.get('status')!r}")
+                          if name == "database_storage" and data.get("status") != "connected":
+                              raise RuntimeError("database connection is not healthy")
+                      print(f"PASS {name}: HTTP 200 (attempt {attempt})")
+                      last_error = None
+                      break
                   except Exception as exc:
                       last_error = f"{type(exc).__name__}: {exc}"
                       if attempt < 3:
@@ -104,9 +106,9 @@ jobs:
               `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`,
               "",
               "This issue is automatically closed after a later monitor run passes."
-            ].join("\\n");
+            ].join("\n");
             if (existing) {
-              await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body: `A further failed check was detected.\\n\\n${body}` });
+              await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body: `A further failed check was detected.\n\n${body}` });
             } else {
               await github.rest.issues.create({ owner, repo, title, body });
             }

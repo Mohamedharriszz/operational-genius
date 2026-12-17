@@ -104,11 +104,15 @@ export default function AgentStudioPage() {
 
   async function runWorkflow() {
     if (!shipmentId || busy) return;
+    if (!reviewerToken.trim()) {
+      setError("Enter the reviewer token before running the private shipment investigation.");
+      return;
+    }
     setBusy("workflow"); setError(""); setNotice(""); setReport(null);
     try {
       const response = await fetch(API + "/api/v1/multi-agent/investigate", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Demo-Reviewer-Token": reviewerToken.trim() },
         body: JSON.stringify({ shipment_id: shipmentId, concern })
       });
       const data = await response.json();

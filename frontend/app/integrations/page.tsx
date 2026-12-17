@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Activity, AlertTriangle, Bot, CheckCircle2, Clock3, Database, LayoutDashboard, Map, Package, RefreshCw, ShieldCheck, Truck, Zap, Cloud, BookOpen, Route } from "lucide-react";
+import { Activity, AlertTriangle, Bot, CheckCircle2, Clock3, Database, LayoutDashboard, Package, RefreshCw, ShieldCheck, Truck, Zap, Cloud, BookOpen, Route } from "lucide-react";
 
 type Check = { name: string; status: string; detail: string; checkedAt?: string; meta?: string };
 const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\\/+$/, "");
@@ -13,10 +13,12 @@ export default function IntegrationsPage() {
   const [checks, setChecks] = useState<Check[]>([]);
   const [updated, setUpdated] = useState("");
   const [loading, setLoading] = useState(false);
+  const running = useRef(false);
   const [error, setError] = useState("");
 
   const refresh = useCallback(async () => {
-    if (loading) return;
+    if (running.current) return;
+    running.current = true;
     setLoading(true); setError("");
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 18000);
@@ -32,7 +34,7 @@ export default function IntegrationsPage() {
     try {
       const results = await Promise.all([
         probe("Operational database", "/api/v1/shipments/summary", d => `${d.total_shipments ?? 0} shipment records · ${d.data_source || "backend"}`),
-        probe("Open-Meteo Weather", "/api/v1/integrations/weather?latitude=13.0827&longitude=80.2707", d => `Live weather API · ${d.weather?.temperature_2m ?? "—"}°${d.units?.temperature_2m || "C"} · Chennai test location`),
+        probe("Open-Meteo Weather", "/api/v1/integrations/weather?latitude=13.0827&longitude=80.2707", d => `Live weather API · ${d.weather?.temperature_2m ?? "—"} ${d.units?.temperature_2m || "°C"} · Chennai test location`),
         probe("OSRM Routing", "/api/v1/integrations/routes?start_lat=13.0827&start_lon=80.2707&end_lat=12.9716&end_lon=77.5946", d => `Chennai → Bengaluru · ${d.distance_km} km · ${d.duration_minutes} min · public demo service`),
         probe("LangGraph AI agent", "/api/v1/agents/status", d => `${d.framework} · human approval required · automatic execution ${d.automatic_execution ? "enabled" : "disabled"}`, d => d.status || "unavailable"),
         probe("Knowledge retrieval", "/api/v1/knowledge/status", d => `${d.document_count} documents · ${d.chunk_count} chunks · ${d.retrieval_engine || "retrieval"}`, d => d.indexed ? "indexed" : "available"),
@@ -44,10 +46,10 @@ export default function IntegrationsPage() {
       if (results.every(x => x.status === "unavailable")) setError("No integration health endpoints responded.");
     } catch {
       setError("Could not complete the integration health checks.");
-    } finally { clearTimeout(timeout); setLoading(false); }
-  }, [loading]);
+    } finally { clearTimeout(timeout); running.current = false; setLoading(false); }
+  }, []);
 
-  useEffect(() => { refresh(); }, []);
+  useEffect(() => { void refresh(); }, [refresh]);
 
   const healthy = checks.filter(x => isHealthy(x.status)).length;
   return (

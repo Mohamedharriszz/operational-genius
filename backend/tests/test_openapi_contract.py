@@ -34,7 +34,7 @@ class OpenAPIContractTests(unittest.TestCase):
             ("/api/v1/approvals/audit", "get"),
             ("/api/v1/execution/approvals/{approval_id}/execute", "post"),
             ("/api/v1/execution/status", "get"),
-            ("/api/v1/knowledge/ingest", "post"),
+            ("/api/v1/knowledge/status", "get"),\n            ("/api/v1/knowledge/ingest", "post"),
             ("/api/v1/knowledge/search", "post"),
             ("/api/v1/knowledge/investigate/{shipment_id}", "post"),
             ("/api/v1/multi-agent/investigate", "post"),

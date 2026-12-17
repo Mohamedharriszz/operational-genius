@@ -53,12 +53,15 @@ export default function IntegrationsPage() {
       }
     };
     try {
-      await Promise.all(definitions.map(async (item, index) => {
+      const results = await Promise.all(definitions.map(async (item, index) => {
         const result = await probe(item);
         setChecks(current => current.map((check, i) => i === index ? result : check));
+        return result;
       }));
       setUpdated(new Date().toLocaleTimeString());
-      setError("Some checks may be unavailable if the backend or a public provider is slow. Use Run checks to retry.");
+      setError(results.some(result => result.status === "unavailable")
+        ? "One or more endpoints did not respond. Check the details above and retry."
+        : "");
     } finally {
       running.current = false;
       setLoading(false);

@@ -31,6 +31,9 @@ export default function IncidentsPage() {
   const [severity, setSeverity] = useState("medium");
   const [description, setDescription] = useState("");
   const [shipmentId, setShipmentId] = useState("");
+  const [statusDrafts, setStatusDrafts] = useState<Record<string, string>>({});
+  const [statusComments, setStatusComments] = useState<Record<string, string>>({});
+  const [updatingKey, setUpdatingKey] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -54,6 +57,35 @@ export default function IncidentsPage() {
   }, []);
 
   useEffect(() => { void load(); }, [load]);
+
+  async function updateIncidentStatus(item: Incident) {
+    const nextStatus = statusDrafts[item.incident_key] || item.status;
+    const comment = (statusComments[item.incident_key] || "").trim();
+    if (!comment) {
+      setError("Add a short reviewer comment before changing incident status.");
+      return;
+    }
+    setUpdatingKey(item.incident_key);
+    setError("");
+    setMessage("");
+    try {
+      const response = await fetch(`/api/incidents/${encodeURIComponent(item.incident_key)}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: nextStatus, comment }),
+        cache: "no-store"
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || `Status update failed (HTTP ${response.status}).`);
+      setMessage(`${item.incident_key} moved to ${titleCase(nextStatus)}. Audit event recorded.`);
+      setStatusComments(current => ({ ...current, [item.incident_key]: "" }));
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update incident status.");
+    } finally {
+      setUpdatingKey("");
+    }
+  }
 
   async function createIncident(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -139,10 +171,10 @@ export default function IncidentsPage() {
           <article className="panel incident-register-panel">
             <div className="panel-heading"><div><h2>Incident Register</h2><p>{items.length} records returned by the database</p></div><button className="text-button" onClick={load} disabled={loading}><RefreshCw size={14} style={{verticalAlign:"middle",marginRight:5}}/>{loading ? "Loading..." : "Refresh"}</button></div>
             <div className="table-wrap"><table>
-              <thead><tr><th>INCIDENT</th><th>TITLE</th><th>SHIPMENT</th><th>SEVERITY</th><th>STATUS</th><th>CREATED</th></tr></thead>
+              <thead><tr><th>INCIDENT</th><th>TITLE</th><th>SHIPMENT</th><th>SEVERITY</th><th>STATUS</th><th>CREATED</th><th>REVIEW ACTION</th></tr></thead>
               <tbody>
-                {items.map(item=><tr key={item.id}><td><strong>{item.incident_key}</strong><small>{item.source}</small></td><td><strong>{item.title}</strong><small>{item.description || "No description"}</small></td><td>{item.shipment_id || "—"}</td><td><span className={"severity "+(item.severity==="high"?"high":item.severity==="low"?"low":"medium")}>{titleCase(item.severity)}</span></td><td>{titleCase(item.status)}</td><td>{new Date(item.created_at).toLocaleString()}</td></tr>)}
-                {!loading && items.length===0 && <tr><td colSpan={6}><strong>No incidents recorded yet.</strong><small>Create an incident above to add the first database record.</small></td></tr>}
+                {items.map(item=><tr key={item.id}><td><strong>{item.incident_key}</strong><small>{item.source}</small></td><td><strong>{item.title}</strong><small>{item.description || "No description"}</small></td><td>{item.shipment_id || "—"}</td><td><span className={"severity "+(item.severity==="high"?"high":item.severity==="low"?"low":"medium")}>{titleCase(item.severity)}</span></td><td>{titleCase(item.status)}</td><td>{new Date(item.created_at).toLocaleString()}</td><td><div className="incident-status-controls"><select aria-label={`Status for ${item.incident_key}`} value={statusDrafts[item.incident_key] ?? item.status} onChange={e=>setStatusDrafts(current=>({...current,[item.incident_key]:e.target.value}))}><option value="new">New</option><option value="open">Open</option><option value="investigating">Investigating</option><option value="resolved">Resolved</option></select><input aria-label={`Reviewer comment for ${item.incident_key}`} value={statusComments[item.incident_key] ?? ""} onChange={e=>setStatusComments(current=>({...current,[item.incident_key]:e.target.value}))} placeholder="Reason required" maxLength={1000}/><button type="button" className="incident-status-button" disabled={updatingKey===item.incident_key || (statusDrafts[item.incident_key] ?? item.status)===item.status || !(statusComments[item.incident_key] ?? "").trim()} onClick={()=>void updateIncidentStatus(item)}>{updatingKey===item.incident_key ? "Saving…" : "Update"}</button></div></td></tr>)}
+                {!loading && items.length===0 && <tr><td colSpan={7}><strong>No incidents recorded yet.</strong><small>Create an incident above to add the first database record.</small></td></tr>}
               </tbody>
             </table></div>
             <div className="recommendation-foot"><ShieldCheck size={15}/> Database-backed incident register · Creation is audited</div>

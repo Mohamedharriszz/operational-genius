@@ -109,14 +109,14 @@ export default function Home() {
         </nav>
         <div className="nav-label second-label">MANAGEMENT</div>
         <nav>
-          <a className="nav-item"><Package size={18}/> Integrations</a>
+          <Link href="/integrations" className="nav-item"><Package size={18}/> Integrations</Link>
           <a className="nav-item"><Activity size={18}/> Analytics</a>
           <a className="nav-item"><Settings size={18}/> Settings</a>
         </nav>
         <div className="sidebar-bottom">
           <div className="online-dot"/>
           {apiStatus === "connected" ? "Backend connected" : apiStatus === "offline" ? "Backend unavailable" : "Connecting to backend"}
-          <span>v0.2.0</span>
+          <span>v0.3.0</span>
         </div>
       </aside>
 
@@ -229,7 +229,7 @@ export default function Home() {
             </article>
           </section>
 
-          <footer>OPERATIONAL GENIUS <span>·</span> Stage 12.1 <span>·</span> Database-backed shipment view · Imported demo records</footer>
+          <footer>OPERATIONAL GENIUS <span>·</span> Stage 13.1 <span>·</span> Database-backed operations workspace · Imported demo records</footer>
           <p style={{color:"#718199",fontSize:"10px",marginTop:"8px"}}>{dataSource}</p>
         </div>
       </section>

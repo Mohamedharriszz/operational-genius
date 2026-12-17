@@ -5,12 +5,14 @@ on:
     branches: [main]
     paths:
       - "backend/app/integration_routes.py"
+      - "backend/app/main.py"
       - "backend/app/observability.py"
       - "backend/tests/**"
       - ".github/workflows/backend-integration-tests.yml"
   pull_request:
     paths:
       - "backend/app/integration_routes.py"
+      - "backend/app/main.py"
       - "backend/tests/**"
       - ".github/workflows/backend-integration-tests.yml"
   workflow_dispatch:
@@ -26,7 +28,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install test dependencies
-        run: python -m pip install --disable-pip-version-check fastapi requests
+        run: python -m pip install --disable-pip-version-check -r backend/requirements.txt
       - name: Compile backend modules
         run: python -m compileall -q backend/app backend/tests
       - name: Run integration resilience tests

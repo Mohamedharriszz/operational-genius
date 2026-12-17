@@ -1,6 +1,10 @@
 name: Production uptime monitor
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/production-uptime-monitor.yml"
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:

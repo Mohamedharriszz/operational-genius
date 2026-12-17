@@ -37,7 +37,7 @@ async def upload_knowledge_document(
     reviewer_token: str | None = Header(default=None, alias="X-Demo-Reviewer-Token"),
 ):
     verify_reviewer(reviewer_token)
-    original_filename = Path((file.filename or "").replace("\\\\", "/")).name
+    original_filename = Path((file.filename or "").replace(chr(92), "/")).name
     suffix = Path(original_filename).suffix.lower()
 
     if not original_filename or suffix not in ALLOWED_EXTENSIONS:

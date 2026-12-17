@@ -9,6 +9,12 @@ class OpenAPIContractTests(unittest.TestCase):
         cls.schema = app.openapi()
         cls.paths = cls.schema["paths"]
 
+    @classmethod
+    def tearDownClass(cls):
+        # Close the SQLite connection created during app import in CI.
+        from app.database import engine
+        engine.dispose()
+
     def operation(self, path, method):
         return self.paths[path][method.lower()]
 

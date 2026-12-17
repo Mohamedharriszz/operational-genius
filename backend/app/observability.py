@@ -7,7 +7,7 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from sqlalchemy import func
+from sqlalchemy import case, func
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.concurrency import run_in_threadpool
 
@@ -122,7 +122,7 @@ def get_metrics_history(days=7):
             func.date(ApiRequestMetric.created_at).label("day"),
             func.count(ApiRequestMetric.id).label("requests"),
             func.sum(
-                func.case((ApiRequestMetric.status_code >= 500, 1), else_=0)
+                case((ApiRequestMetric.status_code >= 500, 1), else_=0)
             ).label("errors"),
             func.avg(ApiRequestMetric.latency_ms).label("average_latency_ms"),
         ).filter(

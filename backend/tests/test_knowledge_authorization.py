@@ -6,6 +6,7 @@ from fastapi import HTTPException
 
 from app.knowledge_routes import (
     KnowledgeQuery,
+    get_knowledge_status,
     investigate_with_knowledge,
     query_knowledge,
     upload_knowledge_document,
@@ -25,7 +26,7 @@ class KnowledgeReviewerAuthorizationTests(unittest.IsolatedAsyncioTestCase):
             await upload_knowledge_document(file=None, reviewer_token=None)
         self.assertEqual(raised.exception.status_code, 401)
 
-    async def test_private_search_rejects_missing_reviewer_token(self):
+    async def test_knowledge_status_rejects_missing_reviewer_token(self):\n        with self.assertRaises(HTTPException) as raised:\n            get_knowledge_status(reviewer_token=None)\n        self.assertEqual(raised.exception.status_code, 401)\n\n    async def test_private_search_rejects_missing_reviewer_token(self):
         with self.assertRaises(HTTPException) as raised:
             query_knowledge(KnowledgeQuery(query="shipment policy"), reviewer_token=None)
         self.assertEqual(raised.exception.status_code, 401)

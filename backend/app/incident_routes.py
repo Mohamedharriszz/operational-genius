@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import Incident, Shipment, AuditEvent
+from app.models import Incident, Shipment, AuditEvent, ApprovalRequest, ExecutionRecord
 
 router = APIRouter(prefix="/api/v1/incidents", tags=["Incidents"])
 
@@ -180,10 +180,75 @@ def get_incident_history(
             "created_at": event.created_at.isoformat() if event.created_at else None
         })
 
+    linked_shipment = None
+    related_approvals = []
+    related_executions = []
+    risk_context = None
+
+    if incident.shipment_id:
+        shipment = db.query(Shipment).filter(
+            Shipment.external_id == incident.shipment_id
+        ).first()
+        if shipment:
+            status = str(shipment.status or "unknown").lower()
+            risk_level = (
+                "HIGH" if status in {"delayed", "exception", "failed", "lost", "damaged", "cancelled"}
+                else "LOW" if status == "delivered"
+                else "MEDIUM"
+            )
+            linked_shipment = {
+                "external_id": shipment.external_id,
+                "status": shipment.status,
+                "origin": shipment.origin,
+                "destination": shipment.destination,
+                "carrier": shipment.carrier,
+                "promised_delivery": shipment.promised_delivery,
+                "actual_delivery": shipment.actual_delivery,
+                "source": shipment.source
+            }
+            risk_context = {
+                "level": risk_level,
+                "basis": "Deterministic status-based screening; not a prediction.",
+                "finding": f"Shipment status: {shipment.status}"
+            }
+
+            approval_rows = db.query(ApprovalRequest).filter(
+                ApprovalRequest.shipment_id == shipment.external_id
+            ).order_by(ApprovalRequest.created_at.desc()).all()
+            approval_ids = [row.id for row in approval_rows]
+            related_approvals = [{
+                "approval_id": row.id,
+                "status": row.status,
+                "requested_action": row.requested_action,
+                "rationale": row.rationale,
+                "reviewer_id": row.reviewer_id,
+                "reviewer_comment": row.reviewer_comment,
+                "created_at": row.created_at.isoformat() if row.created_at else None
+            } for row in approval_rows]
+
+            if approval_ids:
+                execution_rows = db.query(ExecutionRecord).filter(
+                    ExecutionRecord.approval_id.in_(approval_ids)
+                ).order_by(ExecutionRecord.id.desc()).all()
+                related_executions = [{
+                    "execution_id": row.id,
+                    "approval_id": row.approval_id,
+                    "action_type": row.action_type,
+                    "status": row.status,
+                    "attempt_count": row.attempt_count,
+                    "mode": "simulation",
+                    "result": row.result,
+                    "created_at": row.created_at.isoformat() if row.created_at else None
+                } for row in execution_rows]
+
     return {
         "incident": serialize_incident(incident),
         "history": history,
         "total_events": len(history),
+        "linked_shipment": linked_shipment,
+        "risk_context": risk_context,
+        "related_approvals": related_approvals,
+        "related_executions": related_executions,
         "reviewer": reviewer_id,
         "data_source": "database"
     }

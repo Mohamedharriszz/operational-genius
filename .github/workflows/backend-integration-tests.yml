@@ -1,5 +1,7 @@
 name: Backend integration resilience tests
 
+# Keep database-backed observability retention regression tests in this CI gate.
+
 on:
   push:
     branches: [main]

@@ -4,7 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Activity, AlertTriangle, Bot, CheckCircle2, Clock3, Database, LayoutDashboard, Package, RefreshCw, ShieldCheck, Truck, Zap, Cloud, BookOpen, Route } from "lucide-react";
 
-type Check = { name: string; status: string; detail: string; checkedAt?: string; meta?: string };
+type Check = { name: string; status: string; detail: string; checkedAt?: string };
+type ApiData = Record<string, unknown>;
+const asRecord = (value: unknown): ApiData => value && typeof value === "object" ? value as ApiData : {};
 const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 const label = (s: string) => s.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
 const isHealthy = (s: string) => ["healthy", "available", "connected", "ready", "indexed"].includes(s.toLowerCase());
@@ -27,19 +29,19 @@ export default function IntegrationsPage() {
       if (!r.ok) throw new Error(path + " returned " + r.status);
       return r.json();
     };
-    const probe = async (name: string, path: string, detail: (data: any) => string, status: (data: any) => string = () => "healthy"): Promise<Check> => {
-      try { const data = await get(path); return { name, status: status(data), detail: detail(data), checkedAt: data.checked_at || data.retrieved_at }; }
+    const probe = async (name: string, path: string, detail: (data: ApiData) => string, status: (data: ApiData) => string = () => "healthy"): Promise<Check> => {
+      try { const data = asRecord(await get(path)); return { name, status: status(data), detail: detail(data), checkedAt: typeof data.checked_at === "string" ? data.checked_at : typeof data.retrieved_at === "string" ? data.retrieved_at : undefined }; }
       catch (e) { return { name, status: "unavailable", detail: e instanceof Error ? e.message : "Health check failed" }; }
     };
     try {
       const results = await Promise.all([
-        probe("Operational database", "/api/v1/shipments/summary", d => `${d.total_shipments ?? 0} shipment records · ${d.data_source || "backend"}`),
-        probe("Open-Meteo Weather", "/api/v1/integrations/weather?latitude=13.0827&longitude=80.2707", d => `Live weather API · ${d.weather?.temperature_2m ?? "—"} ${d.units?.temperature_2m || "°C"} · Chennai test location`),
-        probe("OSRM Routing", "/api/v1/integrations/routes?start_lat=13.0827&start_lon=80.2707&end_lat=12.9716&end_lon=77.5946", d => `Chennai → Bengaluru · ${d.distance_km} km · ${d.duration_minutes} min · public demo service`),
-        probe("LangGraph AI agent", "/api/v1/agents/status", d => `${d.framework} · human approval required · automatic execution ${d.automatic_execution ? "enabled" : "disabled"}`, d => d.status || "unavailable"),
-        probe("Knowledge retrieval", "/api/v1/knowledge/status", d => `${d.document_count} documents · ${d.chunk_count} chunks · ${d.retrieval_engine || "retrieval"}`, d => d.indexed ? "indexed" : "available"),
-        probe("Observability", "/api/v1/observability/health", d => `API monitoring endpoint · ${d.service || "Operational Genius"}`, d => d.status || "unavailable"),
-        probe("Integration registry", "/api/v1/integrations", d => `${(d.integrations || []).length} configured connectors listed · registry metadata`, () => "available")
+        probe("Operational database", "/api/v1/shipments/summary", d => `${String(d.total_shipments ?? 0)} shipment records · ${String(d.data_source || "backend")}`),
+        probe("Open-Meteo Weather", "/api/v1/integrations/weather?latitude=13.0827&longitude=80.2707", d => { const weather = asRecord(d.weather); const units = asRecord(d.units); return `Live weather API · ${String(weather.temperature_2m ?? "—")} ${String(units.temperature_2m || "°C")} · Chennai test location`; }),
+        probe("OSRM Routing", "/api/v1/integrations/routes?start_lat=13.0827&start_lon=80.2707&end_lat=12.9716&end_lon=77.5946", d => `Chennai → Bengaluru · ${String(d.distance_km ?? "—")} km · ${String(d.duration_minutes ?? "—")} min · public demo service`),
+        probe("LangGraph AI agent", "/api/v1/agents/status", d => `${String(d.framework || "Agent framework")} · human approval required · automatic execution ${d.automatic_execution ? "enabled" : "disabled"}`, d => String(d.status || "unavailable")),
+        probe("Knowledge retrieval", "/api/v1/knowledge/status", d => `${String(d.document_count ?? 0)} documents · ${String(d.chunk_count ?? 0)} chunks · ${String(d.retrieval_engine || "retrieval")}`, d => d.indexed ? "indexed" : "available"),
+        probe("Observability", "/api/v1/observability/health", d => `API monitoring endpoint · ${String(d.service || "Operational Genius")}`, d => String(d.status || "unavailable")),
+        probe("Integration registry", "/api/v1/integrations", d => `${Array.isArray(d.integrations) ? d.integrations.length : 0} configured connectors listed · registry metadata`, () => "available")
       ]);
       setChecks(results);
       setUpdated(new Date().toLocaleTimeString());

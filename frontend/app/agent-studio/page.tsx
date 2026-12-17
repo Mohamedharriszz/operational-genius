@@ -250,7 +250,7 @@ export default function AgentStudioPage() {
 
           {error && <p role="alert" style={{color:"#ff9c9c",fontSize:12}}>{error}</p>}
           {notice && <p role="status" style={{color:"#6eddb3",fontSize:12}}>{notice}</p>}
-          <div className="analytics-footnote">Agent Studio is a controlled demo workspace. Investigations and knowledge retrieval do not execute carrier actions or send customer messages. Document uploads add content to the configured knowledge index.</div>
+          <div style={{fontSize:10,color:"#8292a8",lineHeight:1.6,marginTop:12}}>Agent Studio is a controlled demo workspace. Investigations and knowledge retrieval do not execute carrier actions or send customer messages. Document uploads add content to the configured knowledge index.</div>
         </div>
       </section>
     </main>

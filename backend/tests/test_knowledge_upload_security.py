@@ -46,7 +46,7 @@ class KnowledgeUploadSecurityTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(all(path.parent == self.upload_dir for path in self.upload_dir.iterdir()))
 
     async def test_windows_path_separator_is_removed(self):
-        result = await self.upload(r"..\\private\\policy.txt", b"policy text")
+        result = await self.upload(".." + chr(92) + "private" + chr(92) + "policy.txt", b"policy text")
         self.assertEqual(result["original_filename"], "policy.txt")
         self.assertEqual(len(list(self.upload_dir.iterdir())), 1)
 

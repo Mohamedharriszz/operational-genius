@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AlertTriangle, Clock3, LayoutDashboard, Package, RefreshCw, ShieldCheck, Truck, Activity, PlusCircle } from "lucide-react";
 
 type Incident = {
-  id: number;
+  id: number | string;
   incident_key: string;
   title: string;
   description: string;
@@ -77,7 +77,8 @@ export default function IncidentsPage() {
       setDescription("");
       setShipmentId("");
       setSeverity("medium");
-      setMessage(`Incident ${payload.incident_key} created and saved to the database.`);
+      const createdKey = payload?.incident?.incident_key || payload?.incident?.id || payload?.incident_key || "record";
+      setMessage(`Incident ${createdKey} created and saved to the database.`);
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Incident creation failed.");
@@ -124,18 +125,18 @@ export default function IncidentsPage() {
 
           <article className="panel">
             <div className="panel-heading"><div><h2><PlusCircle size={17} style={{verticalAlign:"middle",marginRight:7}}/>Record an Incident</h2><p>New records are saved to the operational database and audit history.</p></div></div>
-            <form onSubmit={createIncident} style={{display:"grid",gap:12,gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))"}}>
-              <label style={{display:"grid",gap:6}}>Incident title<input required minLength={3} maxLength={250} value={title} onChange={e=>setTitle(e.target.value)} placeholder="e.g. Shipment delivery delay" /></label>
-              <label style={{display:"grid",gap:6}}>Severity<select value={severity} onChange={e=>setSeverity(e.target.value)}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
-              <label style={{display:"grid",gap:6}}>Related shipment ID (optional)<input value={shipmentId} onChange={e=>setShipmentId(e.target.value)} placeholder="e.g. OG-1005" /></label>
-              <label style={{display:"grid",gap:6,gridColumn:"1 / -1"}}>Description<textarea rows={3} maxLength={5000} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Describe what happened..." /></label>
-              <div><button className="text-button" type="submit" disabled={saving || title.trim().length<3}>{saving ? "Saving..." : "Create incident"}</button></div>
+            <form className="incident-form" onSubmit={createIncident}>
+              <label className="incident-field">Incident title<input required minLength={3} maxLength={250} value={title} onChange={e=>setTitle(e.target.value)} placeholder="e.g. Shipment delivery delay" /></label>
+              <label className="incident-field">Severity<select value={severity} onChange={e=>setSeverity(e.target.value)}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+              <label className="incident-field">Related shipment ID <span className="field-hint">(optional)</span><input value={shipmentId} onChange={e=>setShipmentId(e.target.value)} placeholder="e.g. OG-1005" /></label>
+              <label className="incident-field incident-description">Description<textarea rows={4} maxLength={5000} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Describe what happened..." /></label>
+              <div className="incident-submit"><button className="incident-submit-button" type="submit" disabled={saving || title.trim().length<3}>{saving ? "Saving incident…" : "Create incident"}</button><span>Saved records are added to the database and audit history.</span></div>
             </form>
-            {message && <p role="status" style={{color:"#8ee0b0",marginTop:12}}>{message}</p>}
-            {error && <p role="alert" style={{color:"#ff9c9c",marginTop:12}}>{error}</p>}
+            {message && <p className="incident-feedback success" role="status">{message}</p>}
+            {error && <p className="incident-feedback error" role="alert">{error}</p>}
           </article>
 
-          <article className="panel" style={{marginTop:18}}>
+          <article className="panel incident-register-panel">
             <div className="panel-heading"><div><h2>Incident Register</h2><p>{items.length} records returned by the database</p></div><button className="text-button" onClick={load} disabled={loading}><RefreshCw size={14} style={{verticalAlign:"middle",marginRight:5}}/>{loading ? "Loading..." : "Refresh"}</button></div>
             <div className="table-wrap"><table>
               <thead><tr><th>INCIDENT</th><th>TITLE</th><th>SHIPMENT</th><th>SEVERITY</th><th>STATUS</th><th>CREATED</th></tr></thead>

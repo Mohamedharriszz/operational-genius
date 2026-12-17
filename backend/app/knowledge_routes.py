@@ -1,8 +1,10 @@
 from pathlib import Path
 import shutil
 
-from fastapi import APIRouter, UploadFile, File, HTTPException
+from fastapi import APIRouter, UploadFile, File, HTTPException, Header
 from pydantic import BaseModel, Field
+
+from .approval_routes import verify_reviewer
 
 from .rag_engine import (
     UPLOAD_DIR,
@@ -28,7 +30,11 @@ def get_knowledge_status():
 
 
 @router.post("/ingest")
-async def upload_knowledge_document(file: UploadFile = File(...)):
+async def upload_knowledge_document(
+    file: UploadFile = File(...),
+    reviewer_token: str | None = Header(default=None, alias="X-Demo-Reviewer-Token"),
+):
+    verify_reviewer(reviewer_token)
     filename = Path(file.filename or "").name
     suffix = Path(filename).suffix.lower()
 
@@ -70,7 +76,11 @@ async def upload_knowledge_document(file: UploadFile = File(...)):
 
 
 @router.post("/search")
-def query_knowledge(request: KnowledgeQuery):
+def query_knowledge(
+    request: KnowledgeQuery,
+    reviewer_token: str | None = Header(default=None, alias="X-Demo-Reviewer-Token"),
+):
+    verify_reviewer(reviewer_token)
     try:
         results = search_knowledge(
             request.query,
@@ -89,7 +99,11 @@ from .models import Shipment
 
 
 @router.post("/investigate/{shipment_id}")
-def investigate_with_knowledge(shipment_id: str):
+def investigate_with_knowledge(
+    shipment_id: str,
+    reviewer_token: str | None = Header(default=None, alias="X-Demo-Reviewer-Token"),
+):
+    verify_reviewer(reviewer_token)
     db = SessionLocal()
 
     try:

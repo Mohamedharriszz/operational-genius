@@ -174,7 +174,7 @@ def shipment_detail(
                 "created_at": row.created_at.isoformat() if row.created_at else None
             } for row in audit_events
         ],
-        "execution_performed": bool(executions),
+        "execution_performed": any(row.status == "succeeded" for row in executions),
         "data_notice": "Shipment and workflow records are demo/imported database data. Risk level is a deterministic status-based screening."
     }
 

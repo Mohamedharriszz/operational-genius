@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: production-uptime-monitor
@@ -81,3 +82,40 @@ jobs:
 
           print(f"\nAll {len(checks)} production checks passed.")
           PY
+
+      - name: Open or update a production incident on failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = "[Production monitor] Live endpoint checks failing";
+            const { owner, repo } = context.repo;
+            const open = await github.rest.issues.listForRepo({ owner, repo, state: "open", per_page: 100 });
+            const existing = open.data.find(issue => issue.title === title && !issue.pull_request);
+            const body = [
+              "The scheduled production uptime monitor detected one or more failing endpoints.",
+              "",
+              "Inspect the failed job and endpoint details in this workflow run:",
+              `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`,
+              "",
+              "This issue is automatically closed after a later monitor run passes."
+            ].join("\\n");
+            if (existing) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body: `A further failed check was detected.\\n\\n${body}` });
+            } else {
+              await github.rest.issues.create({ owner, repo, title, body });
+            }
+
+      - name: Close production incident after recovery
+        if: success()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = "[Production monitor] Live endpoint checks failing";
+            const { owner, repo } = context.repo;
+            const open = await github.rest.issues.listForRepo({ owner, repo, state: "open", per_page: 100 });
+            const incidents = open.data.filter(issue => issue.title === title && !issue.pull_request);
+            for (const issue of incidents) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: issue.number, body: "Production endpoint checks have recovered. Automatically closing this monitoring incident." });
+              await github.rest.issues.update({ owner, repo, issue_number: issue.number, state: "closed" });
+            }

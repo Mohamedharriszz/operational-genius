@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import posthog from "posthog-js";
-import { Activity, Bot, Clock3, FileSearch, RefreshCw, ShieldCheck, Truck, Users, AlertTriangle, Send, Package } from "lucide-react";
+import { Bot, Clock3, FileSearch, RefreshCw, ShieldCheck, Truck, Users, AlertTriangle, Send, Package } from "lucide-react";
 
 type Shipment = { external_id: string; status: string; origin: string; destination: string; carrier: string; promised_delivery?: string | null };
 type Evidence = { source?: string; page?: number | null; similarity?: number; text?: string };

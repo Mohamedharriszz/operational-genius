@@ -111,6 +111,47 @@ class ExternalProviderResilienceTests(unittest.TestCase):
             integration_routes._weather_cache.update(previous_cache)
             integration_routes._weather_rate_limited_until = previous_cooldown
 
+
+    @patch("app.integration_routes.external_get")
+    def test_osrm_failure_is_isolated_from_weather_provider(self, mock_external_get):
+        previous_cache = integration_routes._weather_cache.copy()
+        previous_cooldown = integration_routes._weather_rate_limited_until
+        try:
+            integration_routes._weather_cache.clear()
+            integration_routes._weather_rate_limited_until = 0
+            mock_external_get.side_effect = [
+                HTTPException(status_code=503, detail="External provider rate limit reached; retry later"),
+                {
+                    "current": {"temperature_2m": 26.0},
+                    "current_units": {"temperature_2m": "°C"},
+                },
+            ]
+
+            with self.assertRaises(HTTPException) as route_error:
+                integration_routes.get_route(13.0827, 80.2707, 12.9716, 77.5946)
+
+            weather = integration_routes.get_weather(13.0827, 80.2707)
+            self.assertEqual(route_error.exception.status_code, 503)
+            self.assertEqual(weather["weather"]["temperature_2m"], 26.0)
+            self.assertEqual(mock_external_get.call_count, 2)
+        finally:
+            integration_routes._weather_cache.clear()
+            integration_routes._weather_cache.update(previous_cache)
+            integration_routes._weather_rate_limited_until = previous_cooldown
+
+    @patch("app.integration_routes.requests.get")
+    def test_provider_telemetry_records_failure(self, mock_get):
+        response = Mock(status_code=429)
+        mock_get.return_value = response
+        with self.assertRaises(HTTPException):
+            integration_routes.external_get(
+                "https://provider.example/data", provider="test_provider"
+            )
+        metrics = integration_routes.get_provider_metrics()["test_provider"]
+        self.assertEqual(metrics["requests"], 1)
+        self.assertEqual(metrics["failures"], 1)
+        self.assertEqual(metrics["last_status"], 503)
+
     def test_invalid_weather_coordinates_are_rejected(self):
         with self.assertRaises(HTTPException) as caught:
             integration_routes.get_weather(999, 999)

@@ -110,7 +110,7 @@ body:has(.og-app) { margin: 0; background: var(--og-canvas); color: var(--og-ink
 .og-link:hover,.og-card-foot a:hover,.og-workflow-link:hover { color: #1e5597; }
 .og-table-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
 .og-table-search { display: flex; align-items: center; gap: 7px; width: min(100%,260px); min-height: 32px; padding: 0 9px; border: 1px solid #e7ebf0; border-radius: 6px; color: #98a3b2; background: #fbfcfd; }
-.og-table-search input { width: 100%; min-width: 0; border: 0; outline: 0; color: #394b64; background: transparent; font: 10px inherit; font-size: 10px; }
+.og-table-search input { width: 100%; min-width: 0; border: 0; outline: 0; color: #394b64; background: transparent; font: inherit; font-size: 10px; }
 .og-table-search input::placeholder { color: #a4adba; }
 .og-filter-label { display: flex; align-items: center; gap: 5px; color: #8491a2; font-size: 9px; }
 .og-table-wrap { overflow-x: auto; }
@@ -238,3 +238,5 @@ body:has(.og-app) { margin: 0; background: var(--og-canvas); color: var(--og-ink
 @media (prefers-reduced-motion: reduce) {
   .og-app *, .og-app *:before, .og-app *:after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+.og-step-index { position: absolute; top: 10px; right: 8px; display: grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; color: #6c85a7; background: #edf3fa; font-size: 8px; font-weight: 800; font-variant-numeric: tabular-nums; }

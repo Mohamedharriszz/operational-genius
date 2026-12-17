@@ -1,10 +1,11 @@
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Header
 from pydantic import BaseModel, Field
 
 from .database import SessionLocal
 from .models import Shipment
 from .multi_agent_engine import run_multi_agent_investigation
+from .approval_routes import verify_reviewer
 
 router = APIRouter(
     prefix="/api/v1/multi-agent",
@@ -34,7 +35,11 @@ def multi_agent_status():
 
 
 @router.post("/investigate")
-def multi_agent_investigate(request: MultiAgentRequest):
+def multi_agent_investigate(
+    request: MultiAgentRequest,
+    reviewer_token: str | None = Header(default=None, alias="X-Demo-Reviewer-Token"),
+):
+    verify_reviewer(reviewer_token)
     db = SessionLocal()
 
     try:

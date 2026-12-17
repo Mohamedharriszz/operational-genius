@@ -10,6 +10,7 @@ from fastapi import APIRouter, Request
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.integration_routes import get_provider_metrics
+from app.database import engine
 
 
 logger = logging.getLogger("operational_genius")
@@ -141,3 +142,32 @@ def provider_metrics():
         "scope": "in-memory process-local counters; reset on restart",
         "providers": get_provider_metrics()
     }
+
+
+@router.get("/storage")
+def observability_storage():
+    """Report sanitized database connectivity and storage mode; never expose connection details."""
+    backend = engine.dialect.name
+    try:
+        with engine.connect() as connection:
+            connection.exec_driver_sql("SELECT 1").scalar_one()
+        return {
+            "status": "connected",
+            "backend": backend,
+            "storage_mode": "local_file_database" if backend == "sqlite" else "external_database",
+            "durability_verified": False,
+            "note": (
+                "SQLite persistence depends on the host filesystem and its durability policy."
+                if backend == "sqlite"
+                else "Connection is live; provider retention, backups, and failover still require verification."
+            ),
+        }
+    except Exception as exc:
+        logger.error(json.dumps({
+            "event": "database_connectivity_failure",
+            "backend": backend,
+            "error_type": type(exc).__name__,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }))
+        from fastapi import HTTPException
+        raise HTTPException(status_code=503, detail="Database connection unavailable") from exc

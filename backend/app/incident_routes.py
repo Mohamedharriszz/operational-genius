@@ -147,3 +147,43 @@ def update_incident_status(
         "reviewer": reviewer_id,
         "execution_performed": False
     }
+
+@router.get("/{incident_key}/history")
+def get_incident_history(
+    incident_key: str,
+    reviewer_token: str | None = Header(default=None, alias="X-Demo-Reviewer-Token"),
+    db: Session = Depends(get_db)
+):
+    reviewer_id = verify_incident_reviewer(reviewer_token)
+    incident = db.query(Incident).filter(
+        Incident.incident_key == incident_key
+    ).first()
+    if incident is None:
+        raise HTTPException(status_code=404, detail="Incident not found.")
+
+    events = db.query(AuditEvent).filter(
+        AuditEvent.entity_type == "incident",
+        AuditEvent.entity_id == incident.incident_key
+    ).order_by(AuditEvent.created_at.asc(), AuditEvent.id.asc()).all()
+
+    history = []
+    for event in events:
+        try:
+            details = json.loads(event.details) if event.details else {}
+        except (TypeError, json.JSONDecodeError):
+            details = {"raw": event.details}
+        history.append({
+            "id": event.id,
+            "event_type": event.event_type,
+            "actor_id": event.actor_id,
+            "details": details,
+            "created_at": event.created_at.isoformat() if event.created_at else None
+        })
+
+    return {
+        "incident": serialize_incident(incident),
+        "history": history,
+        "total_events": len(history),
+        "reviewer": reviewer_id,
+        "data_source": "database"
+    }

@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { emitLog, flushLogs } from "@/lib/posthog-logs";
 
 export const dynamic = "force-dynamic";
 
@@ -30,8 +31,15 @@ export async function POST(request: NextRequest) {
       cache: "no-store"
     });
     const data = await response.json();
+    emitLog(response.ok ? "info" : "warn", "multi-agent investigation responded", {
+      endpoint: "/api/ai-operations",
+      upstream_status: response.status
+    });
+    after(flushLogs);
     return NextResponse.json(data, { status: response.status });
   } catch {
+    emitLog("error", "multi-agent investigation service unreachable", { endpoint: "/api/ai-operations" });
+    after(flushLogs);
     return NextResponse.json({ error: "Could not reach the multi-agent investigation service." }, { status: 502 });
   }
 }

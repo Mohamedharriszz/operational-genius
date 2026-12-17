@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { emitLog, flushLogs } from "@/lib/posthog-logs";
 
 export const dynamic = "force-dynamic";
 
@@ -21,12 +22,21 @@ export async function POST(request: NextRequest) {
       let data: Record<string, unknown>;
       try { data = JSON.parse(raw); }
       catch { data = { error: raw || "Backend returned an unreadable response." }; }
+      emitLog(response.ok ? "info" : "warn", "approval request submitted", {
+        endpoint: "/api/ai-operations/approval",
+        upstream_status: response.status
+      });
+      after(flushLogs);
       return NextResponse.json(data, { status: response.status });
     } finally {
       clearTimeout(timeout);
     }
   } catch (error) {
     const timedOut = error instanceof Error && error.name === "AbortError";
+    emitLog("error", timedOut ? "approval request timed out" : "approval request failed", {
+      endpoint: "/api/ai-operations/approval"
+    });
+    after(flushLogs);
     return NextResponse.json({
       error: timedOut
         ? "Approval request timed out. Its outcome may be uncertain; check the Approvals page before retrying."

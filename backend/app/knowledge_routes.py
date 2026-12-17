@@ -36,11 +36,16 @@ async def upload_knowledge_document(
     file: UploadFile = File(...),
     reviewer_token: str | None = Header(default=None, alias="X-Demo-Reviewer-Token"),
 ):
-    verify_reviewer(reviewer_token)
+    try:
+        verify_reviewer(reviewer_token)
+    except Exception:
+        await file.close()
+        raise
     original_filename = Path((file.filename or "").replace(chr(92), "/")).name
     suffix = Path(original_filename).suffix.lower()
 
     if not original_filename or suffix not in ALLOWED_EXTENSIONS:
+        await file.close()
         raise HTTPException(
             status_code=400,
             detail="Upload a PDF, TXT or Markdown file."

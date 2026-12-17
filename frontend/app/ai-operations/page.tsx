@@ -139,7 +139,7 @@ export default function AIOperationsPage() {
                 <input value={concern} onChange={e=>setConcern(e.target.value)} maxLength={1000} placeholder="e.g. Customer reports urgent delivery delay" style={{background:"#131e30",color:"#edf3fc",border:"1px solid #30415a",padding:11,borderRadius:6}}/>
               </label>
             </div>
-            <div style={{display:"flex",gap:12,alignItems:"center",marginTop:16,flexWrap:"wrap"}}><button className="text-button" disabled={!shipmentId || loading} onClick={investigate} style={{background:"#244a78",color:"#fff",padding:"10px 15px",borderRadius:6,opacity:loading?.65:1}}>{loading ? "Investigating…" : "Run multi-agent investigation"}</button><span style={{fontSize:10,color:"#8494aa"}}>Read-only analysis · No execution triggered</span></div>
+            <div style={{display:"flex",gap:12,alignItems:"center",marginTop:16,flexWrap:"wrap"}}><button className="text-button" disabled={!shipmentId || loading} onClick={investigate} style={{background:"#244a78",color:"#fff",padding:"10px 15px",borderRadius:6,opacity:loading ? 0.65 : 1}}>{loading ? "Investigating…" : "Run multi-agent investigation"}</button><span style={{fontSize:10,color:"#8494aa"}}>Read-only analysis · No execution triggered</span></div>
             {error && <p role="alert" style={{color:"#ff9c9c",fontSize:12}}>{error}</p>}
             {notice && <p role="status" style={{color:"#6eddb3",fontSize:12}}>{notice} <Link href="/approvals" style={{color:"#9bbcff"}}>Open approvals</Link></p>}
           </article>
@@ -177,7 +177,7 @@ export default function AIOperationsPage() {
             <article className="panel" style={{marginTop:17}}>
               <div className="panel-heading"><div><h2>Human Approval Handoff</h2><p>Create a pending approval request from these recommendations.</p></div></div>
               <div className="recommendation"><div className="recommendation-icon"><ShieldCheck size={18}/></div><div><strong>Human decision required</strong><p>Submitting creates an approval record only. It does not approve the request or execute any action.</p></div></div>
-              <button className="text-button" disabled={saving || !actions.length} onClick={requestApproval} style={{marginTop:14,background:"#244a78",color:"#fff",padding:"10px 15px",borderRadius:6,opacity:saving?.65:1}}>{saving ? "Creating request…" : "Create human approval request"}</button>
+              <button className="text-button" disabled={saving || !actions.length} onClick={requestApproval} style={{marginTop:14,background:"#244a78",color:"#fff",padding:"10px 15px",borderRadius:6,opacity:saving ? 0.65 : 1}}>{saving ? "Creating request…" : "Create human approval request"}</button>
             </article>
           </>}
           <footer>OPERATIONAL GENIUS · Stage 12.5 · LangGraph multi-agent operations · Human approval required · Simulation only</footer>

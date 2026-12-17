@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import func
 from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.concurrency import run_in_threadpool
 
 from app.integration_routes import get_provider_metrics
 from app.database import SessionLocal, engine
@@ -184,7 +185,9 @@ class ObservabilityMiddleware(BaseHTTPMiddleware):
                 if status_code >= 500:
                     METRICS["total_errors"] += 1
 
-            _record_persisted_request(request.method, path, status_code, latency)
+            await run_in_threadpool(
+                _record_persisted_request, request.method, path, status_code, latency
+            )
             logger.info(json.dumps({
                 "event": "http_request",
                 "request_id": request_id,

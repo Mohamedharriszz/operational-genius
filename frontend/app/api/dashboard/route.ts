@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const base = process.env.NEXT_PUBLIC_API_URL?.replace(/\\/+$/, "");
+  const base = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
   if (!base) {
     return NextResponse.json({ error: "Backend URL is not configured." }, { status: 503 });
   }

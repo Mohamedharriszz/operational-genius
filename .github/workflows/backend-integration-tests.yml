@@ -6,18 +6,12 @@ on:
   push:
     branches: [main]
     paths:
-      - "backend/app/integration_routes.py"
-      - "backend/app/main.py"
-      - "backend/app/models.py"
-      - "backend/app/observability.py"
+      - "backend/app/**"
       - "backend/tests/**"
       - ".github/workflows/backend-integration-tests.yml"
   pull_request:
     paths:
-      - "backend/app/integration_routes.py"
-      - "backend/app/main.py"
-      - "backend/app/models.py"
-      - "backend/app/observability.py"
+      - "backend/app/**"
       - "backend/tests/**"
       - ".github/workflows/backend-integration-tests.yml"
   workflow_dispatch:

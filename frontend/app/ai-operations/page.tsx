@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import posthog from "posthog-js";
 import { Bot, Clock3, FileSearch, RefreshCw, ShieldCheck, Truck, Users, AlertTriangle, Send, Package } from "lucide-react";
 
 type Shipment = { external_id: string; status: string; origin: string; destination: string; carrier: string; promised_delivery?: string | null };
@@ -64,6 +65,11 @@ export default function AIOperationsPage() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || data.error || "Investigation failed.");
       setReport(data);
+      posthog.capture("ai_investigation_completed", {
+        risk_level: data.risk_assessment?.risk_level,
+        evidence_count: data.policy_research?.evidence_count ?? 0,
+        has_concern: Boolean(concern.trim())
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Investigation failed.");
     } finally {
@@ -101,6 +107,9 @@ export default function AIOperationsPage() {
       catch { data = { error: raw || "The server returned an unreadable response." }; }
       if (!response.ok) throw new Error(String(data.detail || data.error || "Could not create approval request."));
       setApprovalCreated(true);
+      posthog.capture("approval_request_created", {
+        risk_level: report.risk_assessment?.risk_level
+      });
       setNotice(`Approval request #${data.approval_id} created as ${data.status}. No action was executed.`);
     } catch (err) {
       const message = err instanceof Error && err.name === "AbortError"

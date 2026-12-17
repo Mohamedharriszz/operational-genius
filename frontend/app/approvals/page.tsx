@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import posthog from "posthog-js";
 import { Clock3, ShieldCheck, RefreshCw, FileClock, CheckCircle2, XCircle, Hourglass } from "lucide-react";
 
 type Approval = {
@@ -88,6 +89,7 @@ export default function ApprovalsPage() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || `Decision failed (HTTP ${response.status}).`);
+      posthog.capture("approval_decision_recorded", { decision });
       setNotice(`Request #${approvalId} was ${decision}. No action was executed.`);
       setComments(current => ({ ...current, [approvalId]: "" }));
       await load();

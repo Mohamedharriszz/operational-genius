@@ -127,3 +127,112 @@ footer span { color: #34445b; padding: 0 5px; }
   .content-grid,.bottom-grid { grid-template-columns: 1fr; }
   .panel { padding: 14px; }
 }
+
+
+/* Incident workspace: clearer form hierarchy and accessible controls */
+.incident-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 16px;
+  align-items: start;
+}
+.incident-field {
+  display: grid;
+  gap: 8px;
+  color: #dce7f5;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  min-width: 0;
+}
+.incident-field .field-hint {
+  display: inline;
+  color: #8293aa;
+  font-size: 12px;
+  font-weight: 400;
+}
+.incident-field input,
+.incident-field select,
+.incident-field textarea {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid #34445d;
+  border-radius: 9px;
+  padding: 11px 13px;
+  background: #0b1423;
+  color: #f1f6ff;
+  font: 400 14px/1.5 'DM Sans', sans-serif;
+  outline: none;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.16);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.incident-field input::placeholder,
+.incident-field textarea::placeholder { color: #8291a7; opacity: 1; }
+.incident-field select { color-scheme: dark; cursor: pointer; }
+.incident-field textarea { min-height: 112px; resize: vertical; }
+.incident-field input:focus,
+.incident-field select:focus,
+.incident-field textarea:focus {
+  border-color: #70aaff;
+  background: #101d30;
+  box-shadow: 0 0 0 3px rgba(105,167,255,.16);
+}
+.incident-description { grid-column: 1 / -1; }
+.incident-submit {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 13px;
+}
+.incident-submit-button {
+  min-height: 44px;
+  border: 1px solid #4e8fe5;
+  border-radius: 9px;
+  padding: 0 19px;
+  background: linear-gradient(135deg, #3479d2, #285eaa);
+  color: #fff;
+  font: 700 13px 'DM Sans', sans-serif;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(24,83,155,.22);
+  transition: transform .18s ease, filter .18s ease, opacity .18s ease;
+}
+.incident-submit-button:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
+.incident-submit-button:focus-visible { outline: 3px solid rgba(105,167,255,.38); outline-offset: 2px; }
+.incident-submit-button:disabled { opacity: .48; cursor: not-allowed; box-shadow: none; }
+.incident-submit > span { color: #91a2b9; font-size: 11px; line-height: 1.5; }
+.incident-feedback {
+  margin: 15px 0 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.incident-feedback.success { color: #9ce8c5; background: #102b25; border: 1px solid #245b49; }
+.incident-feedback.error { color: #ffb5b5; background: #321d25; border: 1px solid #713542; }
+.incident-register-panel { margin-top: 18px; }
+.incident-register-panel .panel-heading { gap: 12px; }
+.incident-register-panel .text-button {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid #34445d;
+  border-radius: 8px;
+  background: #142238;
+  color: #a9ccff;
+  cursor: pointer;
+}
+.incident-register-panel .text-button:disabled { opacity: .55; cursor: wait; }
+.incident-register-panel th { font-size: 10px; }
+.incident-register-panel td { font-size: 12px; }
+.incident-register-panel td strong { font-size: 12px; }
+.incident-register-panel td small { font-size: 11px; line-height: 1.45; max-width: 320px; }
+@media(max-width:760px) {
+  .incident-form { grid-template-columns: 1fr; gap: 15px; }
+  .incident-description, .incident-submit { grid-column: auto; }
+  .incident-field { font-size: 13px; }
+  .incident-field input, .incident-field select, .incident-field textarea { font-size: 16px; min-height: 48px; }
+  .incident-submit { align-items: stretch; flex-direction: column; }
+  .incident-submit-button { width: 100%; min-height: 48px; }
+  .incident-submit > span { font-size: 11px; }
+  .incident-register-panel .panel-heading { align-items: flex-start; }
+}

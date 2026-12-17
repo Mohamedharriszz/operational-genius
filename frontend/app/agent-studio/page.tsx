@@ -77,7 +77,10 @@ export default function AgentStudioPage() {
     const requests = await Promise.allSettled([
       fetch(API + "/api/v1/agents/status", { cache: "no-store" }),
       fetch(API + "/api/v1/multi-agent/status", { cache: "no-store" }),
-      fetch(API + "/api/v1/knowledge/status", {\n        cache: "no-store",\n        headers: reviewerToken.trim() ? { "X-Demo-Reviewer-Token": reviewerToken.trim() } : {}\n      }),
+      fetch(API + "/api/v1/knowledge/status", {
+        cache: "no-store",
+        headers: reviewerToken.trim() ? { "X-Demo-Reviewer-Token": reviewerToken.trim() } : {}
+      }),
       fetch(API + "/api/v1/shipments?limit=100", { cache: "no-store" })
     ]);
     const read = async (index: number) => {
@@ -98,7 +101,7 @@ export default function AgentStudioPage() {
       setError("The backend could not be reached. Check the API service and try again.");
     }
     setUpdated(new Date().toLocaleTimeString());
-  }, []);
+  }, [reviewerToken]);
 
   useEffect(() => { void refresh(); }, [refresh]);
 

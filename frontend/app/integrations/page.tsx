@@ -25,20 +25,24 @@ export default function IntegrationsPage() {
     setError("");
     const definitions = [
       { name: "Operational database", path: "/api/v1/shipments/summary", detail: (d: ApiData) => `${String(d.total_shipments ?? 0)} shipment records · ${String(d.data_source || "backend")}` },
-      { name: "Open-Meteo Weather", path: "/api/v1/integrations/weather?latitude=13.0827&longitude=80.2707", detail: (d: ApiData) => { const weather = asRecord(d.weather); const units = asRecord(d.units); return `Live weather API · ${String(weather.temperature_2m ?? "—")} ${String(units.temperature_2m || "°C")} · Chennai test location`; } },
+      { name: "Open-Meteo Weather", path: "/api/weather?latitude=13.0827&longitude=80.2707", local: true, detail: (d: ApiData) => { const weather = asRecord(d.weather); const units = asRecord(d.units); return `${String(d.source || "Weather provider")} · ${String(weather.temperature_2m ?? "—")} ${String(units.temperature_2m || "°C")} · Chennai test location · cached proxy`; }, status: (d: ApiData) => String(d.provider_status || "unavailable") },
       { name: "OSRM Routing", path: "/api/v1/integrations/routes?start_lat=13.0827&start_lon=80.2707&end_lat=12.9716&end_lon=77.5946", detail: (d: ApiData) => `Chennai → Bengaluru · ${String(d.distance_km ?? "—")} km · ${String(d.duration_minutes ?? "—")} min · public demo service` },
       { name: "LangGraph AI agent", path: "/api/v1/agents/status", detail: (d: ApiData) => `${String(d.framework || d.agent || "Agent framework")} · human approval required · automatic execution ${d.automatic_execution ? "enabled" : "disabled"}`, status: (d: ApiData) => String(d.status || "unavailable") },
       { name: "Knowledge retrieval", path: "/api/v1/knowledge/status", detail: (d: ApiData) => `${String(d.document_count ?? 0)} documents · ${String(d.chunk_count ?? 0)} chunks · ${String(d.retrieval_engine || "retrieval")}`, status: (d: ApiData) => d.indexed ? "indexed" : "available" },
       { name: "Observability", path: "/api/v1/observability/health", detail: (d: ApiData) => `API monitoring endpoint · ${String(d.service || "Operational Genius")}`, status: (d: ApiData) => String(d.status || "unavailable") },
       { name: "Integration registry", path: "/api/v1/integrations", detail: (d: ApiData) => `${Array.isArray(d.integrations) ? d.integrations.length : 0} configured connectors listed · registry metadata`, status: () => "available" }
     ];
-    setChecks(definitions.map(item => ({ name: item.name, status: "checking", detail: "Checking backend endpoint…" })));
+    setChecks(definitions.map(item => ({ name: item.name, status: "checking", detail: "Checking endpoint…" })));
     const probe = async (item: typeof definitions[number]): Promise<Check> => {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 10000);
       try {
-        const response = await fetch(API + item.path, { cache: "no-store", signal: controller.signal });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const endpoint = "local" in item && item.local ? item.path : API + item.path;
+        const response = await fetch(endpoint, { cache: "no-store", signal: controller.signal });
+        if (!response.ok) {
+          const failure = asRecord(await response.json().catch(() => ({})));
+          throw new Error(String(failure.detail || `HTTP ${response.status}`));
+        }
         const data = asRecord(await response.json());
         return {
           name: item.name,
@@ -103,7 +107,7 @@ export default function IntegrationsPage() {
             <article className="metric-card"><div className="metric-top"><span>Execution mode</span><div className="metric-icon"><ShieldCheck size={18}/></div></div><div className="metric-value">Simulation</div><div className="metric-change"><span>No external actions</span></div></article>
           </section>
           <article className="panel">
-            <div className="panel-heading"><div><h2>Integration health checks</h2><p>Each provider is tested against its deployed backend endpoint.</p></div><button className="text-button" onClick={refresh} disabled={loading}><RefreshCw size={14} style={{verticalAlign:"middle",marginRight:5}}/>{loading ? "Checking..." : "Run checks"}</button></div>
+            <div className="panel-heading"><div><h2>Integration health checks</h2><p>Backend components are checked through Render; weather uses a cached server-side Vercel proxy.</p></div><button className="text-button" onClick={refresh} disabled={loading}><RefreshCw size={14} style={{verticalAlign:"middle",marginRight:5}}/>{loading ? "Checking..." : "Run checks"}</button></div>
             {error && <p role="alert" style={{color:"#ffaaaa"}}>{error}</p>}
             <div className="integration-list">
               {checks.map((item) => <div className="integration-row" key={item.name}>

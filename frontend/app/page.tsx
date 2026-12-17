@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  Activity, AlertTriangle, Bot, Clock3, LayoutDashboard, Map,
-  Package, Settings, ShieldCheck, Truck, Workflow, Zap, Bell, Menu,
-  CheckCircle2
+  Activity, AlertTriangle, ArrowDownRight, ArrowRight, ArrowUpRight,
+  Bot, Boxes, CheckCircle2, ChevronDown, Clock3, Command, FileSearch,
+  LayoutDashboard, LifeBuoy, Menu, MoreHorizontal, Package, Search,
+  Settings2, ShieldCheck, Sparkles, Truck, Workflow, X, Zap
 } from "lucide-react";
 
 type Shipment = {
@@ -17,212 +18,230 @@ type Shipment = {
   promised_delivery?: string | null;
   source?: string;
 };
-
+type Summary = {
+  total_shipments?: number;
+  by_status?: Record<string, number>;
+  data_source?: string;
+};
 type Metric = {
   label: string;
-  value: string;
-  note: string;
+  value: number;
+  detail: string;
   icon: typeof Package;
+  tone: "blue" | "amber" | "green" | "violet";
 };
 
-const emptyMetrics: Metric[] = [
-  { label: "Total Shipments", value: "—", note: "Loading database", icon: Package },
-  { label: "In Transit", value: "—", note: "Loading database", icon: Truck },
-  { label: "Delayed", value: "—", note: "Loading database", icon: AlertTriangle },
-  { label: "Delivered", value: "—", note: "Loading database", icon: CheckCircle2 }
+const navigation = [
+  { label: "Overview", href: "/", icon: LayoutDashboard, group: "workspace" },
+  { label: "Shipments", href: "/shipments", icon: Truck, group: "workspace" },
+  { label: "Incidents", href: "/incidents", icon: AlertTriangle, group: "workspace" },
+  { label: "AI Operations", href: "/ai-operations", icon: Activity, group: "intelligence" },
+  { label: "Agent Studio", href: "/agent-studio", icon: Workflow, group: "intelligence" },
+  { label: "Approvals", href: "/approvals", icon: ShieldCheck, group: "governance" },
+  { label: "Executions", href: "/executions", icon: Zap, group: "governance" },
+  { label: "Integrations", href: "/integrations", icon: Boxes, group: "manage" },
+  { label: "Analytics", href: "/analytics", icon: Activity, group: "manage" }
 ];
 
 function titleCase(value: string) {
-  return value.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
+  return (value || "unknown").replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+}
+function formatCount(value: number) {
+  return Number(value || 0).toLocaleString("en-IN");
+}
+function statusTone(status: string) {
+  const value = (status || "").toLowerCase();
+  if (value.includes("delay") || value.includes("exception") || value.includes("risk")) return "danger";
+  if (value.includes("deliver") || value.includes("complete")) return "success";
+  if (value.includes("transit") || value.includes("progress")) return "info";
+  return "neutral";
 }
 
 export default function Home() {
-  const [metrics, setMetrics] = useState<Metric[]>(emptyMetrics);
+  const [summary, setSummary] = useState<Summary | null>(null);
   const [shipments, setShipments] = useState<Shipment[]>([]);
-  const [apiStatus, setApiStatus] = useState("connecting");
-  const [dataSource, setDataSource] = useState("Checking database");
+  const [apiStatus, setApiStatus] = useState<"connecting" | "connected" | "offline">("connecting");
   const [lastUpdated, setLastUpdated] = useState("");
+  const [query, setQuery] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     let active = true;
     async function refreshDashboard() {
       try {
         const response = await fetch("/api/dashboard", { cache: "no-store" });
-        if (!response.ok) throw new Error("Dashboard API returned an unsuccessful response");
+        if (!response.ok) throw new Error("Dashboard API unavailable");
         const payload = await response.json();
-        const summary = payload.summary;
-        const shipmentPayload = { shipments: payload.shipments };
         if (!active) return;
-
-        const statuses = summary.by_status || {};
-        setMetrics([
-          { label: "Total Shipments", value: Number(summary.total_shipments || 0).toLocaleString(), note: "Database records", icon: Package },
-          { label: "In Transit", value: String(statuses.in_transit || 0), note: "Current status", icon: Truck },
-          { label: "Delayed", value: String(statuses.delayed || 0), note: "Requires review", icon: AlertTriangle },
-          { label: "Delivered", value: String(statuses.delivered || 0), note: "Completed records", icon: CheckCircle2 }
-        ]);
-        setShipments(Array.isArray(shipmentPayload.shipments) ? shipmentPayload.shipments : []);
-        setDataSource(summary.data_source === "database" ? "Shipment database · CSV-imported records" : "Backend data");
-        setLastUpdated(new Date().toLocaleTimeString());
+        setSummary(payload.summary || {});
+        setShipments(Array.isArray(payload.shipments) ? payload.shipments : []);
+        setLastUpdated(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
         setApiStatus("connected");
-      } catch (error) {
-        if (!active) return;
-        console.warn("Could not load shipment database data.", error);
-        setApiStatus("offline");
-        setDataSource("Shipment database unavailable");
+      } catch {
+        if (active) setApiStatus("offline");
+      } finally {
+        if (active) setRefreshing(false);
       }
     }
-
     refreshDashboard();
-    const timer = setInterval(refreshDashboard, 30000);
-    return () => {
-      active = false;
-      clearInterval(timer);
-    };
+    const timer = window.setInterval(refreshDashboard, 30000);
+    return () => { active = false; window.clearInterval(timer); };
   }, []);
 
+  const counts = summary?.by_status || {};
+  const metrics: Metric[] = [
+    { label: "Total shipments", value: Number(summary?.total_shipments || 0), detail: "Records in operations database", icon: Package, tone: "blue" },
+    { label: "In transit", value: Number(counts.in_transit || 0), detail: "Currently moving through network", icon: Truck, tone: "violet" },
+    { label: "Delayed", value: Number(counts.delayed || 0), detail: "Require operational attention", icon: AlertTriangle, tone: "amber" },
+    { label: "Delivered", value: Number(counts.delivered || 0), detail: "Marked complete in database", icon: CheckCircle2, tone: "green" }
+  ];
+  const filteredShipments = useMemo(() => {
+    const normalized = query.trim().toLowerCase();
+    if (!normalized) return shipments;
+    return shipments.filter(item => [item.external_id, item.origin, item.destination, item.carrier, item.status]
+      .some(value => (value || "").toLowerCase().includes(normalized)));
+  }, [shipments, query]);
+  const total = Number(summary?.total_shipments || 0);
+  const statusRows = [
+    { label: "In transit", value: Number(counts.in_transit || 0), tone: "bar-blue" },
+    { label: "Delivered", value: Number(counts.delivered || 0), tone: "bar-green" },
+    { label: "Delayed", value: Number(counts.delayed || 0), tone: "bar-amber" }
+  ];
+
   return (
-    <main className="app-shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-icon"><Zap size={22}/></div>
-          <div><strong>OPERATIONAL</strong><span>GENIUS</span></div>
+    <main className="og-app">
+      {menuOpen && <button className="og-scrim" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
+      <aside className={"og-sidebar" + (menuOpen ? " og-sidebar-open" : "")}>
+        <Link href="/" className="og-brand" onClick={() => setMenuOpen(false)}>
+          <span className="og-brand-mark"><Zap size={20} strokeWidth={2.5} /></span>
+          <span className="og-brand-type"><strong>OPERATIONAL</strong><small>GENIUS <i>AI</i></small></span>
+        </Link>
+        <div className="og-workspace-switch">
+          <span className="og-workspace-icon">DL</span>
+          <span><strong>Demo Logistics Co.</strong><small>Workspace</small></span>
+          <ChevronDown size={15} />
         </div>
-        <div className="workspace"><span className="workspace-dot"/> DEMO LOGISTICS CO.</div>
-        <div className="nav-label">WORKSPACE</div>
-        <nav>
-          <Link href="/" className="nav-item active"><LayoutDashboard size={18}/> Overview</Link>
-          <Link href="/ai-operations" className="nav-item"><Activity size={18}/> AI Operations</Link>
-          <Link href="/incidents" className="nav-item"><AlertTriangle size={18}/> Incidents</Link>
-          <Link href="/agent-studio" className="nav-item"><Workflow size={18}/> Agent Studio</Link>
-          <Link href="/approvals" className="nav-item"><ShieldCheck size={18}/> Approvals</Link>
-          <Link href="/shipments" className="nav-item"><Map size={18}/> Shipments</Link>
-          <Link href="/executions" className="nav-item"><Activity size={18}/> Executions</Link>
+        <nav className="og-nav" aria-label="Main navigation">
+          <p className="og-nav-label">WORKSPACE</p>
+          {navigation.filter(item => item.group === "workspace").map(item => {
+            const Icon = item.icon;
+            return <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className={"og-nav-link" + (item.href === "/" ? " is-active" : "")} aria-current={item.href === "/" ? "page" : undefined}><Icon size={17} /><span>{item.label}</span>{item.label === "Incidents" && Number(counts.delayed || 0) > 0 && <em>{counts.delayed}</em>}</Link>;
+          })}
+          <p className="og-nav-label">INTELLIGENCE</p>
+          {navigation.filter(item => item.group === "intelligence").map(item => {
+            const Icon = item.icon;
+            return <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className="og-nav-link"><Icon size={17} /><span>{item.label}</span>{item.label === "Agent Studio" && <span className="og-nav-new">AI</span>}</Link>;
+          })}
+          <p className="og-nav-label">GOVERNANCE</p>
+          {navigation.filter(item => item.group === "governance").map(item => {
+            const Icon = item.icon;
+            return <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className="og-nav-link"><Icon size={17} /><span>{item.label}</span></Link>;
+          })}
+          <p className="og-nav-label">MANAGE</p>
+          {navigation.filter(item => item.group === "manage").map(item => {
+            const Icon = item.icon;
+            return <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className="og-nav-link"><Icon size={17} /><span>{item.label}</span></Link>;
+          })}
         </nav>
-        <div className="nav-label second-label">MANAGEMENT</div>
-        <nav>
-          <Link href="/integrations" className="nav-item"><Package size={18}/> Integrations</Link>
-          <Link href="/analytics" className="nav-item"><Activity size={18}/> Analytics</Link>
-          <a className="nav-item"><Settings size={18}/> Settings</a>
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="online-dot"/>
-          {apiStatus === "connected" ? "Backend connected" : apiStatus === "offline" ? "Backend unavailable" : "Connecting to backend"}
-          <span>v0.3.0</span>
+        <div className="og-sidebar-bottom">
+          <div className="og-help-link"><LifeBuoy size={16} /><span>Help & documentation</span><ArrowUpRight size={13} /></div>
+          <div className="og-profile">
+            <span className="og-avatar">MH</span>
+            <span><strong>Workspace admin</strong><small>Demo environment</small></span>
+            <MoreHorizontal size={17} />
+          </div>
         </div>
       </aside>
 
-      <section className="main-area">
-        <header className="topbar">
-          <div className="breadcrumb"><Menu size={18}/> Workspace <span>/</span> Overview</div>
-          <div className="top-actions">
-            <div className="demo-label">IMPORTED DEMO DATA</div>
-            <button className="icon-button" aria-label="Notifications"><Bell size={18}/></button>
-            <div className="avatar">MH</div>
+      <section className="og-main">
+        <header className="og-topbar">
+          <div className="og-top-left">
+            <button className="og-mobile-menu" aria-label="Open navigation" onClick={() => setMenuOpen(true)}><Menu size={20} /></button>
+            <div className="og-breadcrumb"><span>Workspace</span><b>/</b><strong>Overview</strong></div>
+          </div>
+          <div className="og-top-right">
+            <div className="og-command"><Search size={15} /><span>Search workspace</span><kbd><Command size={11} /> K</kbd></div>
+            <span className="og-env-pill"><i /> DEMO ENVIRONMENT</span>
+            <button className="og-top-icon" aria-label="Settings"><Settings2 size={18} /></button>
+            <span className="og-top-avatar">MH</span>
           </div>
         </header>
 
-        <div className="content">
-          <section className="welcome">
+        <div className="og-content">
+          <section className="og-page-heading">
             <div>
-              <div className="eyebrow"><span/> ENTERPRISE OPERATIONS CENTER</div>
-              <h1>Operations Overview</h1>
-              <p>Shipment metrics and records retrieved from the deployed operational database.</p>
+              <div className="og-eyebrow"><span /> OPERATIONS INTELLIGENCE</div>
+              <h1>Good morning. <span>Here&apos;s your operation.</span></h1>
+              <p>Monitor network performance, investigate exceptions, and keep every decision accountable.</p>
             </div>
-            <div className="date-box"><Clock3 size={16}/> Updated {lastUpdated || "when connected"}</div>
+            <div className="og-heading-actions">
+              <span className="og-updated"><Clock3 size={14} /> Updated {lastUpdated || "—"}</span>
+              <button className="og-refresh" disabled={refreshing} onClick={() => { setRefreshing(true); fetch("/api/dashboard", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(p => { setSummary(p.summary || {}); setShipments(Array.isArray(p.shipments) ? p.shipments : []); setLastUpdated(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })); setApiStatus("connected"); }).catch(() => setApiStatus("offline")).finally(() => setRefreshing(false)); }}><Activity size={15} /> {refreshing ? "Refreshing" : "Refresh"}</button>
+            </div>
           </section>
 
-          <section className="ai-banner">
-            <div className="ai-symbol"><Bot size={26}/></div>
-            <div className="ai-copy">
-              <strong>AI Operations Engine</strong>
-              <p>LangGraph investigation and human-approved execution are available through the backend APIs.</p>
-            </div>
-            <div className="engine-status"><span/> API {apiStatus === "connected" ? "CONNECTED" : apiStatus.toUpperCase()}</div>
+          <section className="og-ai-strip">
+            <div className="og-ai-orb"><Sparkles size={21} /></div>
+            <div className="og-ai-message"><span className="og-ai-kicker">OPERATIONAL GENIUS INTELLIGENCE</span><strong>Your AI operations workspace is ready.</strong><p>Investigate shipment risk, retrieve policy evidence, and prepare recommended next steps with human review.</p></div>
+            <Link href="/agent-studio" className="og-ai-cta">Open Agent Studio <ArrowRight size={15} /></Link>
+            <div className="og-ai-status"><span className={apiStatus === "connected" ? "is-online" : apiStatus === "offline" ? "is-offline" : ""} />{apiStatus === "connected" ? "API connected" : apiStatus === "offline" ? "API unavailable" : "Connecting"}</div>
           </section>
 
-          <section className="metric-grid">
-            {metrics.map((item) => {
+          <section className="og-section-head"><div><h2>Network snapshot</h2><p>Current shipment position from the operations database</p></div><span className="og-data-tag"><i /> DATABASE DATA</span></section>
+          <section className="og-metrics" aria-label="Shipment metrics">
+            {metrics.map(item => {
               const Icon = item.icon;
-              return (
-                <article className="metric-card" key={item.label}>
-                  <div className="metric-top">
-                    <span>{item.label}</span>
-                    <div className="metric-icon"><Icon size={18}/></div>
-                  </div>
-                  <div className="metric-value">{item.value}</div>
-                  <div className="metric-change"><span>{item.note}</span></div>
-                </article>
-              );
+              return <article className="og-metric-card" key={item.label}><div className="og-metric-top"><span>{item.label}</span><span className={"og-metric-icon " + item.tone}><Icon size={17} /></span></div><strong>{formatCount(item.value)}</strong><small>{item.detail}</small></article>;
             })}
           </section>
 
-          <section className="content-grid">
-            <article className="panel incidents-panel">
-              <div className="panel-heading">
-                <div><h2>Shipment Records</h2><p>Latest records from the backend database</p></div>
-                <span className="live-tag"><span/> DATABASE</span>
-              </div>
-              <div className="table-wrap">
-                <table>
-                  <thead><tr><th>SHIPMENT</th><th>ROUTE</th><th>CARRIER</th><th>STATUS</th></tr></thead>
-                  <tbody>
-                    {shipments.map((shipment) => (
-                      <tr key={shipment.external_id}>
-                        <td><strong>{shipment.external_id}</strong><small>{shipment.source || "database"}</small></td>
-                        <td><strong>{shipment.origin} → {shipment.destination}</strong></td>
-                        <td>{shipment.carrier}</td>
-                        <td><span className={"severity " + (shipment.status === "delayed" ? "high" : shipment.status === "delivered" ? "low" : "medium")}>{titleCase(shipment.status)}</span></td>
-                      </tr>
-                    ))}
-                    {shipments.length === 0 && (
-                      <tr><td colSpan={4}><strong>No shipment records found.</strong><small>Upload a CSV through the backend shipment ingestion endpoint.</small></td></tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
+          <section className="og-main-grid">
+            <article className="og-card og-shipments-card">
+              <div className="og-card-heading"><div><div className="og-card-title-row"><h2>Shipment activity</h2><span className="og-count-pill">{shipments.length} recent</span></div><p>Latest shipment records across your network</p></div><Link href="/shipments" className="og-link">View all <ArrowUpRight size={14} /></Link></div>
+              <div className="og-table-tools"><label className="og-table-search"><Search size={15} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search ID, route, carrier..." aria-label="Search shipments" /></label><span className="og-filter-label">Recent records <ChevronDown size={13} /></span></div>
+              <div className="og-table-wrap"><table className="og-table"><thead><tr><th>SHIPMENT</th><th>ROUTE</th><th>CARRIER</th><th>STATUS</th><th /></tr></thead><tbody>
+                {filteredShipments.slice(0, 7).map(item => <tr key={item.external_id}><td><strong className="og-shipment-id">{item.external_id}</strong><small>{item.source || "Operations database"}</small></td><td><span className="og-route">{item.origin}</span><ArrowRight size={12} /><span className="og-route">{item.destination}</span></td><td>{item.carrier || "—"}</td><td><span className={"og-status " + statusTone(item.status)}><i />{titleCase(item.status)}</span></td><td><MoreHorizontal size={17} className="og-row-more" /></td></tr>)}
+                {filteredShipments.length === 0 && <tr><td colSpan={5} className="og-empty">{shipments.length ? "No shipments match your search." : "No shipment records are currently available."}</td></tr>}
+              </tbody></table></div>
+              <div className="og-card-foot"><span>Showing up to 7 records from the API response</span><Link href="/shipments">Open shipment register <ArrowRight size={13} /></Link></div>
             </article>
 
-            <article className="panel activity-panel">
-              <div className="panel-heading">
-                <div><h2>Shipment Status</h2><p>Counts returned by the database</p></div>
-                <span className="live-tag"><span/> SUMMARY</span>
-              </div>
-              <div className="activity-list">
-                {metrics.slice(1).map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div className="activity-item" key={item.label}>
-                      <div className="activity-icon"><Icon size={16}/></div>
-                      <div><strong>{item.label}</strong><p>{item.value} shipment records</p><small>{item.note}</small></div>
-                    </div>
-                  );
+            <article className="og-card og-distribution-card">
+              <div className="og-card-heading"><div><h2>Shipment distribution</h2><p>Breakdown by current status</p></div><MoreHorizontal size={18} className="og-muted-icon" /></div>
+              <div className="og-distribution-total"><strong>{formatCount(total)}</strong><span>Total records</span></div>
+              <div className="og-bars">
+                {statusRows.map(row => {
+                  const percent = total > 0 ? Math.min(100, (row.value / total) * 100) : 0;
+                  return <div className="og-bar-row" key={row.label}><div><span>{row.label}</span><strong>{formatCount(row.value)} <small>{Math.round(percent)}%</small></strong></div><div className="og-bar-track"><span className={row.tone} style={{ width: percent + "%" }} /></div></div>;
                 })}
               </div>
-              <div className="recommendation-foot"><CheckCircle2 size={15}/> Read-only dashboard · No action executed</div>
+              <div className="og-distribution-note"><FileSearch size={15} /><span>Figures reflect database status values, not predictive estimates.</span></div>
             </article>
           </section>
 
-          <section className="bottom-grid">
-            <article className="panel quick-panel">
-              <div className="panel-heading"><div><h2>Data Provenance</h2><p>Source and refresh information</p></div></div>
-              <div className="health-row"><span>Data source</span><strong>Backend database</strong></div>
-              <div className="health-row"><span>Record type</span><strong>CSV imports</strong></div>
-              <div className="health-row"><span>Refresh interval</span><strong>30 seconds</strong></div>
-              <div className="health-row"><span>Last refreshed</span><strong>{lastUpdated || "Pending"}</strong></div>
-            </article>
-            <article className="panel next-panel">
-              <div className="panel-heading"><div><h2>Operational Safety</h2><p>Execution controls remain enforced</p></div><ShieldCheck size={19}/></div>
-              <div className="recommendation">
-                <div className="recommendation-icon"><AlertTriangle size={18}/></div>
-                <div><strong>Human approval required</strong><p>Agent recommendations do not trigger external actions. Approved actions currently run in simulation mode only.</p></div>
+          <section className="og-lower-grid">
+            <article className="og-card og-ai-workflow">
+              <div className="og-card-heading"><div><h2>AI investigation workflow</h2><p>Five specialist roles. One reviewable outcome.</p></div><span className="og-workflow-badge"><Sparkles size={13} /> MULTI-AGENT</span></div>
+              <div className="og-agent-flow">
+                <div className="og-agent-step"><span className="og-agent-icon"><Activity size={16} /></span><span><strong>Shipment risk</strong><small>Classify operational risk</small></span><CheckCircle2 size={15} /></div>
+                <div className="og-agent-step"><span className="og-agent-icon"><FileSearch size={16} /></span><span><strong>Policy research</strong><small>Retrieve supporting evidence</small></span><CheckCircle2 size={15} /></div>
+                <div className="og-agent-step"><span className="og-agent-icon"><Truck size={16} /></span><span><strong>Carrier strategy</strong><small>Prepare response options</small></span><CheckCircle2 size={15} /></div>
+                <div className="og-agent-step"><span className="og-agent-icon"><Bot size={16} /></span><span><strong>Customer communication</strong><small>Draft an unsent update</small></span><CheckCircle2 size={15} /></div>
+                <div className="og-agent-step"><span className="og-agent-icon"><ShieldCheck size={16} /></span><span><strong>Supervisor review</strong><small>Consolidate recommendations</small></span><ShieldCheck size={15} /></div>
               </div>
-              <div className="recommendation-foot"><CheckCircle2 size={15}/> Approval gate active · Simulation only</div>
+              <Link href="/agent-studio" className="og-workflow-link">Explore the AI workspace <ArrowRight size={14} /></Link>
+            </article>
+
+            <article className="og-card og-trust-card">
+              <div className="og-card-heading"><div><h2>Trust & control</h2><p>Built for explainable, supervised operations</p></div><ShieldCheck size={19} className="og-trust-icon" /></div>
+              <div className="og-trust-highlight"><span><ShieldCheck size={17} /></span><div><strong>Human approval is required</strong><p>AI recommendations remain separate from execution.</p></div></div>
+              <div className="og-trust-list"><div><CheckCircle2 size={15} /><span>Reviewer-protected operations</span><b>ENABLED</b></div><div><CheckCircle2 size={15} /><span>Approval and audit workflow</span><b>ENABLED</b></div><div><CheckCircle2 size={15} /><span>External actions</span><b className="og-simulated">SIMULATED</b></div></div>
+              <div className="og-trust-foot">Demo environment · Shipment records are simulated. No real carrier messages are sent.</div>
             </article>
           </section>
 
-          <footer>OPERATIONAL GENIUS <span>·</span> Stage 13.1 <span>·</span> Database-backed operations workspace · Imported demo records</footer>
-          <p style={{color:"#718199",fontSize:"10px",marginTop:"8px"}}>{dataSource}</p>
+          <footer className="og-footer"><span>© Operational Genius</span><span>AI-assisted logistics operations</span><span className="og-footer-state"><i /> {apiStatus === "connected" ? "Connected to API" : apiStatus === "offline" ? "API unavailable" : "Connecting to API"}</span></footer>
         </div>
       </section>
     </main>

@@ -101,7 +101,7 @@ export default function IntegrationsPage() {
             <div className="date-box"><Clock3 size={16}/> Checked {updated || "Checking"}</div>
           </section>
           <section className="metric-grid">
-            <article className="metric-card"><div className="metric-top"><span>Healthy components</span><div className="metric-icon"><CheckCircle2 size={18}/></div></div><div className="metric-value">{healthy} / {checks.length || "—"}</div><div className="metric-change"><span>Successful health responses</span></div></article>
+            <article className="metric-card"><div className="metric-top"><span>Healthy / available</span><div className="metric-icon"><CheckCircle2 size={18}/></div></div><div className="metric-value">{healthy} / {checks.length || "—"}</div><div className="metric-change"><span>Reachable components and metadata endpoints</span></div></article>
             <article className="metric-card"><div className="metric-top"><span>Unavailable</span><div className="metric-icon"><AlertTriangle size={18}/></div></div><div className="metric-value">{checks.filter(x=>x.status==="unavailable").length}</div><div className="metric-change"><span>Probe failures</span></div></article>
             <article className="metric-card"><div className="metric-top"><span>AI safety</span><div className="metric-icon"><Bot size={18}/></div></div><div className="metric-value">Gated</div><div className="metric-change"><span>Human approval required</span></div></article>
             <article className="metric-card"><div className="metric-top"><span>Execution mode</span><div className="metric-icon"><ShieldCheck size={18}/></div></div><div className="metric-value">Simulation</div><div className="metric-change"><span>No external actions</span></div></article>
@@ -131,7 +131,7 @@ export default function IntegrationsPage() {
               <div className="recommendation-foot"><CheckCircle2 size={15}/> Approval gate active · Simulation only</div>
             </article>
           </section>
-          <footer>OPERATIONAL GENIUS · Stage 13.1 · Integration connectivity workspace · Live endpoint probes</footer>
+          <footer>OPERATIONAL GENIUS · Stage 13.2 · Integration resilience checks · Live endpoint probes</footer>
         </div>
       </section>
     </main>

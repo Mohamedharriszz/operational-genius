@@ -9,7 +9,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
   const reviewerToken = process.env.DEMO_REVIEWER_TOKEN;
   const { approvalId } = await context.params;
 
-  if (!/^\\d+$/.test(approvalId)) {
+  if (!/^\d+$/.test(approvalId)) {
     return NextResponse.json({ error: "Invalid approval ID." }, { status: 400 });
   }
   if (!apiBase || !reviewerToken) {
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15000);
   try {
-    const base = apiBase.replace(/\\/+$/, "");
+    const base = apiBase.replace(/\/+$/, "");
     const response = await fetch(`${base}/api/v1/approvals/requests/${approvalId}/decision`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Demo-Reviewer-Token": reviewerToken },

@@ -1,4 +1,5 @@
 import unittest
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
 from sqlalchemy import create_engine
@@ -75,6 +76,27 @@ class DurableRequestMetricsTests(unittest.TestCase):
         self.assertEqual(result["data"][0]["requests"], 2)
         self.assertEqual(result["data"][0]["errors"], 1)
         self.assertEqual(result["data"][0]["average_latency_ms"], 20.0)
+
+
+    def test_metrics_summary_excludes_records_outside_retention_window(self):
+        now = datetime.now(timezone.utc)
+        expired = now - timedelta(days=observability.METRIC_RETENTION_DAYS + 1)
+        with self.test_session() as db:
+            db.add(ApiRequestMetric(
+                method="GET", path="/expired", status_code=500,
+                latency_ms=100, created_at=expired,
+            ))
+            db.add(ApiRequestMetric(
+                method="GET", path="/health", status_code=200,
+                latency_ms=20, created_at=now,
+            ))
+            db.commit()
+
+        result = observability.get_metrics()
+        self.assertEqual(result["requests"]["total"], 1)
+        self.assertEqual(result["requests"]["errors"], 0)
+        self.assertEqual(result["requests"]["status_codes"], {"200": 1})
+        self.assertEqual(result["requests"]["paths"], {"/health": 1})
 
     def test_invalid_latency_is_safely_clamped(self):
         self.assertTrue(observability._record_persisted_request("GET", "/health", 200, -10))

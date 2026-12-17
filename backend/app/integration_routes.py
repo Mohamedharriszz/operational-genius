@@ -2,6 +2,8 @@
 from datetime import datetime, timezone
 from pathlib import Path
 import json
+import threading
+import time
 
 import requests
 from fastapi import APIRouter, HTTPException, Request, Query
@@ -12,6 +14,31 @@ APP_DIR = Path(__file__).resolve().parent
 WEBHOOK_FILE = APP_DIR / "webhook_events.jsonl"
 
 TIMEOUT = 15
+_PROVIDER_LOCK = threading.Lock()
+_PROVIDER_METRICS = {}
+
+
+def _record_provider_call(provider, started_at, success, status_code=None, error=None):
+    elapsed = (time.perf_counter() - started_at) * 1000
+    with _PROVIDER_LOCK:
+        item = _PROVIDER_METRICS.setdefault(provider, {
+            "requests": 0, "successes": 0, "failures": 0,
+            "total_latency_ms": 0.0, "last_status": None,
+            "last_error": None, "last_checked_at": None
+        })
+        item["requests"] += 1
+        item["successes" if success else "failures"] += 1
+        item["total_latency_ms"] += elapsed
+        item["last_status"] = status_code
+        item["last_error"] = error
+        item["last_checked_at"] = utc_now()
+        item["average_latency_ms"] = round(item["total_latency_ms"] / item["requests"], 2)
+
+
+def get_provider_metrics():
+    with _PROVIDER_LOCK:
+        return {name: dict(values) for name, values in _PROVIDER_METRICS.items()}
+
 WEATHER_CACHE_TTL_SECONDS = 300
 _weather_cache = {}
 _WEATHER_RATE_LIMIT_COOLDOWN_SECONDS = 300
@@ -23,8 +50,7 @@ def utc_now():
 
 
 
-def external_get(url, params=None):
-    import time
+def _external_get_impl(url, params=None):
 
     max_attempts = 3
     last_error = None
@@ -42,7 +68,7 @@ def external_get(url, params=None):
             if response.status_code == 429:
                 raise HTTPException(
                     status_code=503,
-                    detail="Weather provider rate limit reached; retry later"
+                    detail="External provider rate limit reached; retry later"
                 )
 
             # Retry temporary upstream server failures only.
@@ -107,6 +133,21 @@ def external_get(url, params=None):
         status_code=502,
         detail="External provider request failed after retries"
     )
+
+
+
+def external_get(url, params=None, provider="external_provider"):
+    started = time.perf_counter()
+    try:
+        result = _external_get_impl(url, params)
+        _record_provider_call(provider, started, True, status_code=200)
+        return result
+    except HTTPException as exc:
+        _record_provider_call(provider, started, False, status_code=exc.status_code, error=str(exc.detail))
+        raise
+    except Exception as exc:
+        _record_provider_call(provider, started, False, status_code=500, error=type(exc).__name__)
+        raise
 
 
 @router.get("")
@@ -184,7 +225,8 @@ def get_weather(latitude: float = 13.0827, longitude: float = 80.2707):
                     "precipitation,wind_speed_10m"
                 ),
                 "timezone": "auto"
-            }
+            },
+            provider="open_meteo_weather"
             )
         except HTTPException as exc:
             if exc.status_code == 503 and "rate limit" in str(exc.detail).lower():
@@ -215,7 +257,8 @@ def get_weather(latitude: float = 13.0827, longitude: float = 80.2707):
 def search_locations(name: str = Query(..., min_length=2, max_length=100)):
     data = external_get(
         "https://geocoding-api.open-meteo.com/v1/search",
-        {"name": name, "count": 10, "language": "en", "format": "json"}
+        {"name": name, "count": 10, "language": "en", "format": "json"},
+        provider="open_meteo_geocoding"
     )
 
     results = [
@@ -261,7 +304,8 @@ def get_route(
 
     data = external_get(
         url,
-        {"overview": "false", "steps": "false"}
+        {"overview": "false", "steps": "false"},
+        provider="osrm_routing"
     )
 
     routes = data.get("routes", [])

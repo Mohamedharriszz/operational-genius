@@ -30,6 +30,7 @@ export default function IntegrationsPage() {
       { name: "LangGraph AI agent", path: "/api/v1/agents/status", detail: (d: ApiData) => `${String(d.framework || d.agent || "Agent framework")} · human approval required · automatic execution ${d.automatic_execution ? "enabled" : "disabled"}`, status: (d: ApiData) => String(d.status || "unavailable") },
       { name: "Knowledge retrieval", path: "/api/v1/knowledge/status", detail: (d: ApiData) => `${String(d.document_count ?? 0)} documents · ${String(d.chunk_count ?? 0)} chunks · ${String(d.retrieval_engine || "retrieval")}`, status: (d: ApiData) => d.indexed ? "indexed" : "available" },
       { name: "Observability", path: "/api/v1/observability/health", detail: (d: ApiData) => `API monitoring endpoint · ${String(d.service || "Operational Genius")}`, status: (d: ApiData) => String(d.status || "unavailable") },
+      { name: "Provider telemetry", path: "/api/v1/observability/providers", detail: (d: ApiData) => { const providers = asRecord(d.providers); return `${Object.keys(providers).length} provider groups · process-local counters`; }, status: () => "available" },
       { name: "Integration registry", path: "/api/v1/integrations", detail: (d: ApiData) => `${Array.isArray(d.integrations) ? d.integrations.length : 0} configured connectors listed · registry metadata`, status: () => "available" }
     ];
     setChecks(definitions.map(item => ({ name: item.name, status: "checking", detail: "Checking endpoint…" })));
@@ -131,7 +132,7 @@ export default function IntegrationsPage() {
               <div className="recommendation-foot"><CheckCircle2 size={15}/> Approval gate active · Simulation only</div>
             </article>
           </section>
-          <footer>OPERATIONAL GENIUS · Stage 13.2 · Integration resilience checks · Live endpoint probes</footer>
+          <footer>OPERATIONAL GENIUS · Stage 13.3 · Observability & provider telemetry · Live endpoint probes</footer>
         </div>
       </section>
     </main>

@@ -10,8 +10,11 @@ if (token) {
     ui_host: process.env.NEXT_PUBLIC_POSTHOG_HOST?.includes("eu.") ? "https://eu.posthog.com" : "https://us.posthog.com", // The PostHog app for your region
     // Include the defaults option as required by PostHog
     defaults: "2026-08-30",
-    // Enables capturing unhandled exceptions via Error Tracking
-    capture_exceptions: true,
+    // Explicitly disable broad DOM capture and session replay for operational screens.
+    autocapture: false,
+    disable_session_recording: true,
+    // Keep page-level analytics, but avoid automatic exception payload collection.
+    capture_exceptions: false,
     // Turn on debug in development mode
     debug: process.env.NODE_ENV === "development",
   });

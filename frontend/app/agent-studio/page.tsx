@@ -193,7 +193,7 @@ export default function AgentStudioPage() {
           </section>
 
           <article className="panel" style={{padding:20,marginBottom:17}}>
-            <div className="panel-heading"><div><h2>Agent roster</h2><p>Roles reflect the configured workflow; runtime status is verified by the backend endpoints above.</p></div><span className="live-tag"><span/> {workflowStatus ? "BACKEND AVAILABLE" : "STATUS UNKNOWN"}</span></div>
+            <div className="panel-heading"><div><h2>Agent roster</h2><p>Roles reflect the configured workflow; runtime status is verified by the backend endpoints above.</p></div><span className="live-tag"><span/> {agentStatus ? pretty(String(agentStatus.status || "available")) : "STATUS UNKNOWN"}</span></div>
             <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(205px,1fr))",gap:12}}>
               {agents.map((agent,index)=><div key={agent.key} style={{background:"#131e30",border:"1px solid #26374d",borderRadius:8,padding:14}}>
                 <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}><span style={{fontSize:10,color:"#83b8ff",fontWeight:700}}>AGENT 0{index+1}</span><Bot size={17} color="#8abaff"/></div>

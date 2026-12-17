@@ -15,24 +15,39 @@ export async function GET(request: NextRequest) {
 
   const status = request.nextUrl.searchParams.get("status") || "pending";
   const headers = { "X-Demo-Reviewer-Token": reviewerToken };
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
 
   try {
     const base = apiBase.replace(/\/+$/, "");
     const [requestsResponse, auditResponse] = await Promise.all([
-      fetch(`${base}/api/v1/approvals/requests?status=${encodeURIComponent(status)}`, { headers, cache: "no-store" }),
-      fetch(`${base}/api/v1/approvals/audit?limit=50`, { headers, cache: "no-store" })
+      fetch(`${base}/api/v1/approvals/requests?status=${encodeURIComponent(status)}`, {
+        headers, cache: "no-store", signal: controller.signal
+      }),
+      fetch(`${base}/api/v1/approvals/audit?limit=50`, {
+        headers, cache: "no-store", signal: controller.signal
+      })
     ]);
 
     if (!requestsResponse.ok || !auditResponse.ok) {
+      const backendStatus = requestsResponse.status === 200 ? auditResponse.status : requestsResponse.status;
       return NextResponse.json(
-        { error: "Backend rejected the approvals request.", backend_status: requestsResponse.status === 200 ? auditResponse.status : requestsResponse.status },
-        { status: requestsResponse.status === 401 || auditResponse.status === 401 ? 401 : 502 }
+        { error: backendStatus === 401 ? "Reviewer authentication failed. Check the server-side reviewer configuration." : "Backend rejected the approvals request.", backend_status: backendStatus },
+        { status: backendStatus === 401 ? 401 : 502 }
       );
     }
 
-    const [requests, audit] = await Promise.all([requestsResponse.json(), auditResponse.json()]);
+    const [requests, audit] = await Promise.all([
+      requestsResponse.json(), auditResponse.json()
+    ]);
     return NextResponse.json({ requests, audit });
-  } catch {
-    return NextResponse.json({ error: "Could not reach the approvals backend." }, { status: 502 });
+  } catch (error) {
+    const timedOut = error instanceof Error && error.name === "AbortError";
+    return NextResponse.json(
+      { error: timedOut ? "Approvals backend timed out. Please refresh again." : "Could not reach the approvals backend." },
+      { status: timedOut ? 504 : 502 }
+    );
+  } finally {
+    clearTimeout(timeout);
   }
 }

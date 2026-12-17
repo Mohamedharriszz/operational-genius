@@ -63,3 +63,28 @@ class ExecutionRecord(Base):
     error_message = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+
+class Incident(Base):
+    __tablename__ = "incidents"
+
+    id = Column(Integer, primary_key=True, index=True)
+    incident_key = Column(String(40), unique=True, index=True, nullable=False)
+    title = Column(String(250), nullable=False)
+    description = Column(Text, nullable=True)
+    severity = Column(String(20), nullable=False, default="medium")
+    status = Column(String(30), nullable=False, default="new", index=True)
+    shipment_id = Column(
+        String(150),
+        ForeignKey("shipments.external_id"),
+        nullable=True,
+        index=True
+    )
+    source = Column(String(40), nullable=False, default="manual")
+    created_by = Column(String(100), nullable=False, default="operations_user")
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now()
+    )

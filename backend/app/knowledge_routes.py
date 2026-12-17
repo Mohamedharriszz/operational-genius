@@ -27,7 +27,10 @@ class KnowledgeQuery(BaseModel):
 
 
 @router.get("/status")
-def get_knowledge_status():
+def get_knowledge_status(
+    reviewer_token: str | None = Header(default=None, alias="X-Demo-Reviewer-Token"),
+):
+    verify_reviewer(reviewer_token)
     return knowledge_status()
 
 

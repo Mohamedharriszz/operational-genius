@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Activity, ArrowLeft, Clock3, FileClock, Package, RefreshCw, ShieldCheck, Truck } from "lucide-react";
+import { Activity, Clock3, FileClock, Package, RefreshCw, ShieldCheck, Truck } from "lucide-react";
 
 type Detail = {
   reviewer: string;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Clock3, Map, Package, RefreshCw, Truck, AlertTriangle, CheckCircle2 } from "lucide-react";
 
@@ -31,9 +31,11 @@ export default function ShipmentsPage() {
   const [error, setError] = useState("");
   const [updated, setUpdated] = useState("");
   const [loading, setLoading] = useState(false);
+  const loadingRef = useRef(false);
 
-  async function load() {
-    if (loading) return;
+  const load = useCallback(async () => {
+    if (loadingRef.current) return;
+    loadingRef.current = true;
     setLoading(true);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12000);
@@ -54,15 +56,16 @@ export default function ShipmentsPage() {
         : "Could not load shipment records. Check the backend connection and try again.");
     } finally {
       clearTimeout(timeout);
+      loadingRef.current = false;
       setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
-    load();
-    const timer = setInterval(load, 30000);
+    void load();
+    const timer = setInterval(() => void load(), 30000);
     return () => clearInterval(timer);
-  }, []);
+  }, [load]);
 
   return (
     <main className="app-shell">

@@ -20,3 +20,5 @@ services:
         generateValue: true
       - key: DEMO_REVIEWER_ID
         value: demo-reviewer-01
+      - key: WEBHOOK_SECRET_CARRIER
+        sync: false

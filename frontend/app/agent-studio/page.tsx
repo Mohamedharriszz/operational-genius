@@ -250,7 +250,7 @@ export default function AgentStudioPage() {
 
           <article className="panel" style={{padding:20,marginBottom:17}}>
             <div className="panel-heading"><div><h2>Knowledge workspace</h2><p>Upload policy documents and inspect retrieved passages. Supported formats: PDF, TXT and Markdown (15 MB maximum).</p></div><BookOpen size={19}/></div>
-            <p style={{fontSize:11,color:"#aab8cb",lineHeight:1.6,marginBottom:12}}>Document upload and private knowledge search require reviewer authentication. The token is held only in this page's memory and sent over HTTPS; it is not saved in browser storage.</p>
+            <p style={{fontSize:11,color:"#aab8cb",lineHeight:1.6,marginBottom:12}}>Document upload and private knowledge search require reviewer authentication. The token is held only in this page&apos;s memory and sent over HTTPS; it is not saved in browser storage.</p>
             <label style={{display:"grid",gap:8,fontSize:11,color:"#aab8cb",maxWidth:440,marginBottom:14}}>REVIEWER TOKEN
               <input type="password" value={reviewerToken} onChange={e=>setReviewerToken(e.target.value)} autoComplete="off" placeholder="Enter DEMO_REVIEWER_TOKEN" style={{background:"#131e30",color:"#edf3fc",border:"1px solid #30415a",padding:11,borderRadius:6}}/>
             </label>

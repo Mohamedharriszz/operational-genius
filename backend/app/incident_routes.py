@@ -21,7 +21,8 @@ class IncidentCreate(BaseModel):
 
 def serialize_incident(row: Incident):
     return {
-        "id": row.incident_key,
+        "id": row.id,
+        "incident_key": row.incident_key,
         "title": row.title,
         "description": row.description,
         "severity": row.severity,

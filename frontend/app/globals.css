@@ -236,3 +236,39 @@ footer span { color: #34445b; padding: 0 5px; }
   .incident-submit > span { font-size: 11px; }
   .incident-register-panel .panel-heading { align-items: flex-start; }
 }
+
+
+/* Incident lifecycle reviewer controls */
+.incident-status-controls {
+  display: grid;
+  gap: 7px;
+  min-width: 190px;
+}
+.incident-status-controls select,
+.incident-status-controls input {
+  width: 100%;
+  min-height: 36px;
+  border: 1px solid #34445d;
+  border-radius: 7px;
+  padding: 7px 9px;
+  background: #0b1423;
+  color: #edf3fc;
+  font: 400 12px 'DM Sans', sans-serif;
+}
+.incident-status-controls input::placeholder { color: #8291a7; }
+.incident-status-controls select:focus,
+.incident-status-controls input:focus {
+  outline: 2px solid rgba(105,167,255,.3);
+  border-color: #70aaff;
+}
+.incident-status-button {
+  min-height: 35px;
+  border: 1px solid #376eae;
+  border-radius: 7px;
+  padding: 0 10px;
+  background: #18385e;
+  color: #c5ddff;
+  font: 600 11px 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+.incident-status-button:disabled { opacity: .45; cursor: not-allowed; }

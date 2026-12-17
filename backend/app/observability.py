@@ -61,8 +61,10 @@ def _record_persisted_request(method, path, status_code, latency_ms):
             latency_ms=max(0.0, float(latency_ms)),
         ))
         db.commit()
-        _persisted_metric_writes += 1
-        if _persisted_metric_writes % METRIC_CLEANUP_INTERVAL == 0:
+        with LOCK:
+            _persisted_metric_writes += 1
+            should_cleanup = _persisted_metric_writes % METRIC_CLEANUP_INTERVAL == 0
+        if should_cleanup:
             cutoff = datetime.now(timezone.utc) - timedelta(days=METRIC_RETENTION_DAYS)
             db.query(ApiRequestMetric).filter(
                 ApiRequestMetric.created_at < cutoff
@@ -84,19 +86,24 @@ def _record_persisted_request(method, path, status_code, latency_ms):
 def _database_request_metrics():
     db = SessionLocal()
     try:
-        total = db.query(func.count(ApiRequestMetric.id)).scalar() or 0
+        cutoff = datetime.now(timezone.utc) - timedelta(days=METRIC_RETENTION_DAYS)
+        recent = ApiRequestMetric.created_at >= cutoff
+        total = db.query(func.count(ApiRequestMetric.id)).filter(recent).scalar() or 0
         errors = db.query(func.count(ApiRequestMetric.id)).filter(
+            recent,
             ApiRequestMetric.status_code >= 500
         ).scalar() or 0
-        average_latency = db.query(func.avg(ApiRequestMetric.latency_ms)).scalar() or 0
+        average_latency = db.query(func.avg(ApiRequestMetric.latency_ms)).filter(
+            recent
+        ).scalar() or 0
         status_rows = db.query(
             ApiRequestMetric.status_code,
             func.count(ApiRequestMetric.id)
-        ).group_by(ApiRequestMetric.status_code).all()
+        ).filter(recent).group_by(ApiRequestMetric.status_code).all()
         path_rows = db.query(
             ApiRequestMetric.path,
             func.count(ApiRequestMetric.id).label("request_count")
-        ).group_by(ApiRequestMetric.path).order_by(
+        ).filter(recent).group_by(ApiRequestMetric.path).order_by(
             func.count(ApiRequestMetric.id).desc()
         ).limit(MAX_TRACKED_PATHS).all()
         return {

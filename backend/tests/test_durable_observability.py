@@ -65,6 +65,17 @@ class DurableRequestMetricsTests(unittest.TestCase):
         self.assertEqual(result["ai_calls_scope"], "process-local counters; reset on restart")
         self.assertIn("requests", result)
 
+    def test_metrics_history_returns_real_daily_database_aggregates(self):
+        observability._record_persisted_request("GET", "/health", 200, 10)
+        observability._record_persisted_request("POST", "/api/test", 503, 30)
+        result = observability.get_metrics_history(days=7)
+        self.assertEqual(result["persistence"], "database")
+        self.assertEqual(result["days"], 7)
+        self.assertEqual(len(result["data"]), 1)
+        self.assertEqual(result["data"][0]["requests"], 2)
+        self.assertEqual(result["data"][0]["errors"], 1)
+        self.assertEqual(result["data"][0]["average_latency_ms"], 20.0)
+
     def test_invalid_latency_is_safely_clamped(self):
         self.assertTrue(observability._record_persisted_request("GET", "/health", 200, -10))
         with self.test_session() as db:

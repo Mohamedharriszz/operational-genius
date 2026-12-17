@@ -110,7 +110,7 @@ export default function Home() {
         <div className="nav-label second-label">MANAGEMENT</div>
         <nav>
           <Link href="/integrations" className="nav-item"><Package size={18}/> Integrations</Link>
-          <a className="nav-item"><Activity size={18}/> Analytics</a>
+          <Link href="/analytics" className="nav-item"><Activity size={18}/> Analytics</Link>
           <a className="nav-item"><Settings size={18}/> Settings</a>
         </nav>
         <div className="sidebar-bottom">

@@ -29,10 +29,12 @@ type Metrics = {
   };
   ai_calls?: Record<string, number>;
 };
+type History = { persistence?: string; days?: number; data?: Array<{ date: string; requests: number; errors: number; average_latency_ms: number }> };
 type Snapshot = {
   summary: ShipmentSummary | null;
   incidents: Incident[];
   metrics: Metrics | null;
+  history: History | null;
   updatedAt: string;
 };
 const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
@@ -51,7 +53,7 @@ function BarRow({ label, value, total, tone = "blue" }: { label: string; value: 
 }
 
 export default function AnalyticsPage() {
-  const [snapshot, setSnapshot] = useState<Snapshot>({ summary: null, incidents: [], metrics: null, updatedAt: "" });
+  const [snapshot, setSnapshot] = useState<Snapshot>({ summary: null, incidents: [], metrics: null, history: null, updatedAt: "" });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [unavailable, setUnavailable] = useState<string[]>([]);
@@ -64,7 +66,8 @@ export default function AnalyticsPage() {
     const endpoints = [
       { name: "shipment summary", url: API + "/api/v1/shipments/summary" },
       { name: "incidents", url: API + "/api/v1/incidents" },
-      { name: "request metrics", url: API + "/api/v1/observability/metrics" }
+      { name: "request metrics", url: API + "/api/v1/observability/metrics" },
+      { name: "request history", url: API + "/api/v1/observability/metrics/history?days=7" }
     ];
     try {
       const results = await Promise.all(endpoints.map(async endpoint => {
@@ -81,10 +84,12 @@ export default function AnalyticsPage() {
       const shipmentResult = byName["shipment summary"];
       const incidentResult = byName.incidents;
       const metricsResult = byName["request metrics"];
+      const historyResult = byName["request history"];
       setSnapshot(current => ({
         summary: shipmentResult?.ok ? shipmentResult.data as ShipmentSummary : current.summary,
         incidents: incidentResult?.ok && Array.isArray(incidentResult.data.items) ? incidentResult.data.items as Incident[] : current.incidents,
         metrics: metricsResult?.ok ? metricsResult.data as Metrics : current.metrics,
+        history: historyResult?.ok ? historyResult.data as History : current.history,
         updatedAt: new Date().toLocaleTimeString()
       }));
       setUnavailable(failed);
@@ -194,8 +199,18 @@ export default function AnalyticsPage() {
             <div className="analytics-ai-grid">{aiEvents.map(([event, count]) => <div key={event}><span>{titleCase(event)}</span><strong>{format(number(count))}</strong></div>)}</div>
           </article>}
 
+          <article className="panel analytics-ai-panel">
+            <div className="panel-heading"><div><h2>7-day API request trend</h2><p>Daily aggregates from persisted request records · days without traffic are omitted</p></div><span className="live-tag"><span/> DATABASE HISTORY</span></div>
+            {snapshot.history?.persistence === "database" && snapshot.history.data?.length ? (
+              <div className="analytics-bars">{snapshot.history.data.map(day => <div key={day.date}>
+                <BarRow label={day.date} value={day.requests} total={Math.max(...snapshot.history!.data!.map(item => item.requests), 1)} />
+                <div className="analytics-footnote">{day.errors} server errors · {day.average_latency_ms.toFixed(1)} ms average latency</div>
+              </div>)}</div>
+            ) : <p className="analytics-empty">{snapshot.history ? "No persisted request history in this window yet." : "Historical request metrics unavailable."}</p>}
+          </article>
+
           <footer>OPERATIONAL GENIUS · STAGE 14 · ANALYTICS WORKSPACE</footer>
-          <p className="analytics-disclaimer">Shipment and incident figures are current database snapshots. API request metrics use database persistence when available; uptime and AI event counters remain process-local. No fabricated historical charts or business KPIs are displayed. This page is read-only.</p>
+          <p className="analytics-disclaimer">Shipment and incident figures are current database snapshots. API request metrics use database persistence when available; uptime and AI event counters remain process-local. Historical request trends are shown only when backed by persisted API records; no fabricated business KPIs are displayed. This page is read-only.</p>
         </div>
       </section>
     </main>

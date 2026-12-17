@@ -42,6 +42,7 @@ jobs:
               ("observability_readiness", os.environ["BACKEND_URL"] + "/api/v1/observability/readiness"),
               ("provider_telemetry", os.environ["BACKEND_URL"] + "/api/v1/observability/providers"),
               ("integrations_api", os.environ["BACKEND_URL"] + "/api/v1/integrations"),
+    ("database_storage", os.environ["BACKEND_URL"] + "/api/v1/observability/storage"),
           ]
 
           failures = []
@@ -57,9 +58,13 @@ jobs:
                           body = response.read(1024 * 1024)
                           if response.status != 200:
                               raise RuntimeError(f"HTTP {response.status}")
-                          if name in {"api_health", "observability_readiness", "provider_telemetry", "integrations_api"}:
+                          if name in {"api_health", "observability_readiness", "provider_telemetry", "integrations_api", "database_storage"}:
                               json.loads(body.decode("utf-8"))
-                          if name == "observability_readiness":
+                          if name == "database_storage":
+                          data = json.loads(body.decode("utf-8"))
+                          if data.get("status") != "connected":
+                              raise RuntimeError("database connection is not healthy")
+                      if name == "observability_readiness":
                               data = json.loads(body.decode("utf-8"))
                               if data.get("status") != "ready":
                                   raise RuntimeError(f"readiness status={data.get('status')!r}")

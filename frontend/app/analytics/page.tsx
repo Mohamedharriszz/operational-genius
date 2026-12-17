@@ -32,8 +32,8 @@ type Snapshot = {
   metrics: Metrics | null;
   updatedAt: string;
 };
-const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\\/+$/, "");
-const titleCase = (value: string) => value.replace(/_/g, " ").replace(/\\b\\w/g, c => c.toUpperCase());
+const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
+const titleCase = (value: string) => value.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
 const number = (value: unknown) => typeof value === "number" && Number.isFinite(value) ? value : 0;
 const format = (value: number) => value.toLocaleString();
 

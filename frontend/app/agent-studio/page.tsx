@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Activity, Bot, BookOpen, CheckCircle2, Clock3, FileSearch,
@@ -65,6 +65,8 @@ export default function AgentStudioPage() {
   const [report, setReport] = useState<Investigation | null>(null);
   const [query, setQuery] = useState("");
   const [reviewerToken, setReviewerToken] = useState("");
+  const reviewerTokenRef = useRef(reviewerToken);
+  useEffect(() => { reviewerTokenRef.current = reviewerToken; }, [reviewerToken]);
   const [evidence, setEvidence] = useState<Evidence[]>([]);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState("");
@@ -79,7 +81,7 @@ export default function AgentStudioPage() {
       fetch(API + "/api/v1/multi-agent/status", { cache: "no-store" }),
       fetch(API + "/api/v1/knowledge/status", {
         cache: "no-store",
-        headers: reviewerToken.trim() ? { "X-Demo-Reviewer-Token": reviewerToken.trim() } : {}
+        headers: reviewerTokenRef.current.trim() ? { "X-Demo-Reviewer-Token": reviewerTokenRef.current.trim() } : {}
       }),
       fetch(API + "/api/v1/shipments?limit=100", { cache: "no-store" })
     ]);
@@ -101,7 +103,7 @@ export default function AgentStudioPage() {
       setError("The backend could not be reached. Check the API service and try again.");
     }
     setUpdated(new Date().toLocaleTimeString());
-  }, [reviewerToken]);
+  }, []);
 
   useEffect(() => { void refresh(); }, [refresh]);
 

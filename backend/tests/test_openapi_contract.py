@@ -37,6 +37,7 @@ class OpenAPIContractTests(unittest.TestCase):
             ("/api/v1/knowledge/ingest", "post"),
             ("/api/v1/knowledge/search", "post"),
             ("/api/v1/knowledge/investigate/{shipment_id}", "post"),
+            ("/api/v1/multi-agent/investigate", "post"),
         }
         actual = set()
         for path, path_item in self.paths.items():

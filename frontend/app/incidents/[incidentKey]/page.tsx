@@ -26,10 +26,46 @@ type HistoryEvent = {
   created_at: string | null;
 };
 
+type LinkedShipment = {
+  external_id: string;
+  status: string;
+  origin: string;
+  destination: string;
+  carrier: string;
+  promised_delivery?: string | null;
+  actual_delivery?: string | null;
+  source: string;
+};
+
+type RelatedApproval = {
+  approval_id: number;
+  status: string;
+  requested_action: string;
+  rationale?: string | null;
+  reviewer_id?: string | null;
+  reviewer_comment?: string | null;
+  created_at: string | null;
+};
+
+type RelatedExecution = {
+  execution_id: number;
+  approval_id: number;
+  action_type: string;
+  status: string;
+  attempt_count: number;
+  mode: string;
+  result?: string | null;
+  created_at: string | null;
+};
+
 type HistoryResponse = {
   incident: Incident;
   history: HistoryEvent[];
   total_events: number;
+  linked_shipment?: LinkedShipment | null;
+  risk_context?: { level: string; basis: string; finding: string } | null;
+  related_approvals?: RelatedApproval[];
+  related_executions?: RelatedExecution[];
   data_source: string;
 };
 
@@ -108,6 +144,43 @@ export default function IncidentDetailPage() {
                 <div className="incident-detail-meta"><span>Created: {new Date(incident.created_at).toLocaleString()}</span><span>Last updated: {incident.updated_at ? new Date(incident.updated_at).toLocaleString() : "Not available"}</span></div>
               </article>
               <article className="panel">
+                <div className="panel-heading"><div><h2><Truck size={17} style={{verticalAlign:"middle",marginRight:7}}/>Connected operational intelligence</h2><p>Related shipment, reviewer approvals and simulated execution records.</p></div></div>
+                {data?.linked_shipment ? (
+                  <>
+                    <div className="incident-detail-meta">
+                      <span><strong>Shipment:</strong> <Link href={`/shipments/${encodeURIComponent(data.linked_shipment.external_id)}`}>{data.linked_shipment.external_id}</Link></span>
+                      <span><strong>Status:</strong> {titleCase(data.linked_shipment.status)}</span>
+                      <span><strong>Carrier:</strong> {data.linked_shipment.carrier}</span>
+                    </div>
+                    <p style={{color:"var(--muted)",lineHeight:1.6}}>Route: {data.linked_shipment.origin} → {data.linked_shipment.destination}</p>
+                    <div className="incident-detail-meta">
+                      <span>Promised: {data.linked_shipment.promised_delivery || "—"}</span>
+                      <span>Actual: {data.linked_shipment.actual_delivery || "—"}</span>
+                      <span>Source: {data.linked_shipment.source}</span>
+                    </div>
+                    {data.risk_context && <p style={{marginTop:14,lineHeight:1.6}}><strong>Shipment screening: {data.risk_context.level}</strong><br/><span style={{color:"var(--muted)"}}>{data.risk_context.finding}. {data.risk_context.basis}</span></p>}
+                  </>
+                ) : <p style={{color:"var(--muted)"}}>No shipment is linked to this incident.</p>}
+                <div className="incident-detail-meta" style={{marginTop:16}}><strong>Related approvals ({data?.related_approvals?.length ?? 0})</strong></div>
+                {(data?.related_approvals || []).map(item => (
+                  <div key={item.approval_id} style={{padding:"12px 0",borderTop:"1px solid var(--border)"}}>
+                    <strong>Approval #{item.approval_id} · {titleCase(item.status)}</strong>
+                    <p style={{margin:"5px 0",color:"var(--muted)"}}>{item.requested_action}</p>
+                    {item.reviewer_comment && <small>Reviewer comment: {item.reviewer_comment}</small>}
+                  </div>
+                ))}
+                {(data?.related_approvals || []).length === 0 && <p style={{color:"var(--muted)"}}>No approval records for the linked shipment.</p>}
+                <div className="incident-detail-meta" style={{marginTop:16}}><strong>Related executions ({data?.related_executions?.length ?? 0})</strong></div>
+                {(data?.related_executions || []).map(item => (
+                  <div key={item.execution_id} style={{padding:"12px 0",borderTop:"1px solid var(--border)"}}>
+                    <strong>Execution #{item.execution_id} · {titleCase(item.status)}</strong>
+                    <p style={{margin:"5px 0",color:"var(--muted)"}}>{titleCase(item.action_type)} · Approval #{item.approval_id} · {item.mode} · Attempts: {item.attempt_count}</p>
+                  </div>
+                ))}
+                {(data?.related_executions || []).length === 0 && <p style={{color:"var(--muted)"}}>No execution records for the linked shipment.</p>}
+                <div className="recommendation-foot"><ShieldCheck size={15}/> Read-only cross-system view · Risk screening is deterministic, not predictive · Executions are simulation records</div>
+              </article>
+              <article className="panel">
                 <div className="panel-heading"><div><h2><Clock3 size={17} style={{verticalAlign:"middle",marginRight:7}}/>Audit timeline</h2><p>Chronological database events for {incident.incident_key}.</p></div></div>
                 <div className="incident-timeline">
                   {(data?.history || []).map(event => (
@@ -126,7 +199,7 @@ export default function IncidentDetailPage() {
               </article>
             </>
           )}
-          <footer>OPERATIONAL GENIUS · Stage 12.8.3 · Incident detail and audit history</footer>
+          <footer>OPERATIONAL GENIUS · Stage 12.8.4 · Incident intelligence and audit history</footer>
         </div>
       </section>
     </main>

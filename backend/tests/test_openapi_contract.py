@@ -24,7 +24,7 @@ class OpenAPIContractTests(unittest.TestCase):
         self.assertEqual(scheme["in"], "header")
         self.assertEqual(scheme["name"], "X-Demo-Reviewer-Token")
 
-    def test_exactly_eight_reviewer_operations_are_protected(self):
+    def test_all_reviewer_operations_are_protected(self):
         expected = {
             ("/api/v1/shipments/{shipment_id}/detail", "get"),
             ("/api/v1/incidents/{incident_key}/status", "patch"),
@@ -34,6 +34,9 @@ class OpenAPIContractTests(unittest.TestCase):
             ("/api/v1/approvals/audit", "get"),
             ("/api/v1/execution/approvals/{approval_id}/execute", "post"),
             ("/api/v1/execution/status", "get"),
+            ("/api/v1/knowledge/ingest", "post"),
+            ("/api/v1/knowledge/search", "post"),
+            ("/api/v1/knowledge/investigate/{shipment_id}", "post"),
         }
         actual = set()
         for path, path_item in self.paths.items():

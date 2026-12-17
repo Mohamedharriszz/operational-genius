@@ -12,6 +12,8 @@ APP_DIR = Path(__file__).resolve().parent
 WEBHOOK_FILE = APP_DIR / "webhook_events.jsonl"
 
 TIMEOUT = 15
+WEATHER_CACHE_TTL_SECONDS = 300
+_weather_cache = {}
 
 
 def utc_now():
@@ -34,8 +36,15 @@ def external_get(url, params=None):
                 headers={"User-Agent": "OperationalGenius/1.0"}
             )
 
-            # Retry rate limits and temporary provider/server failures.
-            if response.status_code == 429 or response.status_code >= 500:
+            # Do not retry rate limits: repeated requests can extend throttling.
+            if response.status_code == 429:
+                raise HTTPException(
+                    status_code=503,
+                    detail="Weather provider rate limit reached; retry later"
+                )
+
+            # Retry temporary upstream server failures only.
+            if response.status_code >= 500:
                 if attempt < max_attempts - 1:
                     time.sleep(0.5 * (2 ** attempt))
                     continue
@@ -148,18 +157,27 @@ def get_weather(latitude: float = 13.0827, longitude: float = 80.2707):
     if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
         raise HTTPException(status_code=400, detail="Invalid coordinates")
 
-    data = external_get(
-        "https://api.open-meteo.com/v1/forecast",
-        {
-            "latitude": latitude,
-            "longitude": longitude,
-            "current": (
-                "temperature_2m,relative_humidity_2m,"
-                "precipitation,wind_speed_10m"
-            ),
-            "timezone": "auto"
-        }
-    )
+    cache_key = (round(latitude, 4), round(longitude, 4))
+    now = datetime.now(timezone.utc).timestamp()
+    cached = _weather_cache.get(cache_key)
+
+    if cached and now - cached["cached_at"] < WEATHER_CACHE_TTL_SECONDS:
+        data = cached["data"]
+    else:
+        data = external_get(
+            "https://api.open-meteo.com/v1/forecast",
+            {
+                "latitude": latitude,
+                "longitude": longitude,
+                "current": (
+                    "temperature_2m,relative_humidity_2m,"
+                    "precipitation,wind_speed_10m"
+                ),
+                "timezone": "auto"
+            }
+        )
+        if data.get("current"):
+            _weather_cache[cache_key] = {"cached_at": now, "data": data}
 
     if not data.get("current"):
         raise HTTPException(status_code=502, detail="Weather data unavailable")

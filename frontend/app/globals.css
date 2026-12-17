@@ -272,3 +272,75 @@ footer span { color: #34445b; padding: 0 5px; }
   cursor: pointer;
 }
 .incident-status-button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Stage 12.8.3 — incident detail and audit history */
+.incident-detail-link {
+  color: #8fc0ff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.incident-detail-link:hover { text-decoration: underline; }
+.incident-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-top: 18px;
+  color: var(--muted, #8996aa);
+  font-size: 12px;
+}
+.incident-timeline {
+  display: grid;
+  gap: 0;
+  margin-top: 8px;
+}
+.incident-timeline-event {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 12px;
+  position: relative;
+  padding-bottom: 22px;
+}
+.incident-timeline-event:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 15px;
+  bottom: 0;
+  width: 2px;
+  background: rgba(105, 167, 255, .22);
+}
+.incident-timeline-dot {
+  width: 14px;
+  height: 14px;
+  margin-top: 3px;
+  border-radius: 50%;
+  background: #69a7ff;
+  border: 3px solid rgba(105, 167, 255, .18);
+  box-sizing: border-box;
+  z-index: 1;
+}
+.incident-timeline-body {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid rgba(137, 150, 170, .16);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .025);
+}
+.incident-timeline-body strong { color: #edf3fc; font-size: 13px; }
+.incident-timeline-body small { color: var(--muted, #8996aa); font-size: 11px; }
+.incident-timeline-body pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 4px 0 0;
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, .18);
+  color: #b9c8dc;
+  font: 11px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (max-width: 640px) {
+  .incident-detail-meta { display: grid; gap: 8px; }
+  .incident-timeline-body { padding: 11px; }
+}

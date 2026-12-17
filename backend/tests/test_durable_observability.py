@@ -58,6 +58,13 @@ class DurableRequestMetricsTests(unittest.TestCase):
         self.assertEqual(result["requests"]["paths"], {"/health": 1, "/api/test": 1})
         self.assertEqual(result["retention_days"], 30)
 
+    def test_metrics_fall_back_to_process_counters_when_database_read_fails(self):
+        with patch.object(observability, "SessionLocal", side_effect=RuntimeError("database unavailable")):
+            result = observability.get_metrics()
+        self.assertEqual(result["persistence"], "process_local_fallback")
+        self.assertEqual(result["ai_calls_scope"], "process-local counters; reset on restart")
+        self.assertIn("requests", result)
+
     def test_invalid_latency_is_safely_clamped(self):
         self.assertTrue(observability._record_persisted_request("GET", "/health", 200, -10))
         with self.test_session() as db:

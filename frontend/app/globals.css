@@ -344,3 +344,33 @@ footer span { color: #34445b; padding: 0 5px; }
   .incident-detail-meta { display: grid; gap: 8px; }
   .incident-timeline-body { padding: 11px; }
 }
+
+
+/* Stage 14 — responsive operational analytics */
+.analytics-grid { align-items: stretch; }
+.analytics-bars { display: grid; gap: 17px; padding: 5px 0 10px; }
+.analytics-bar-row { display: grid; gap: 8px; min-width: 0; }
+.analytics-bar-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #9eacc0; font-size: 11px; }
+.analytics-bar-label span { overflow-wrap: anywhere; }
+.analytics-bar-label strong { color: #e0e9f6; font-variant-numeric: tabular-nums; }
+.analytics-bar-track { height: 7px; border-radius: 20px; overflow: hidden; background: #243147; }
+.analytics-bar-fill { display: block; height: 100%; border-radius: inherit; background: #5799ed; transition: width .25s ease; }
+.analytics-bar-fill.green { background: #38bd91; }
+.analytics-bar-fill.amber { background: #d6a04f; }
+.analytics-bar-fill.red { background: #d96b75; }
+.analytics-footnote,.analytics-disclaimer { color: #718199; font-size: 10px; line-height: 1.6; margin-top: 14px; }
+.analytics-empty { color: #8999af; font-size: 12px; padding: 18px 0; }
+.analytics-notice { border: 1px solid #66502d; background: #292316; color: #edc27e; padding: 12px 14px; border-radius: 8px; font-size: 11px; line-height: 1.6; margin: 0 0 18px; }
+.analytics-reliability { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.analytics-reliability > div,.analytics-ai-grid > div { display: grid; gap: 8px; border: 1px solid #26364d; border-radius: 8px; padding: 13px; min-width: 0; }
+.analytics-reliability span,.analytics-ai-grid span { color: #899ab0; font-size: 10px; }
+.analytics-reliability strong,.analytics-ai-grid strong { color: #e2ebf7; font-size: 18px; font-variant-numeric: tabular-nums; }
+.analytics-ai-panel { margin-top: 17px; }
+.analytics-ai-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
+.analytics-disclaimer { margin-top: 8px; }
+@media(max-width:760px) {
+  .analytics-reliability { grid-template-columns: 1fr 1fr; }
+  .analytics-ai-grid { grid-template-columns: 1fr 1fr; }
+  .analytics-bar-label { font-size: 10px; }
+  .analytics-bar-track { height: 8px; }
+}

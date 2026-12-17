@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Activity, AlertTriangle, Bot, CheckCircle2, Clock3, Database, LayoutDashboard, Map, Package, RefreshCw, ShieldCheck, Truck, Workflow, Zap, Cloud, BookOpen, Route } from "lucide-react";
+import { Activity, AlertTriangle, Bot, CheckCircle2, Clock3, Database, LayoutDashboard, Map, Package, RefreshCw, ShieldCheck, Truck, Zap, Cloud, BookOpen, Route } from "lucide-react";
 
 type Check = { name: string; status: string; detail: string; checkedAt?: string; meta?: string };
 const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\\/+$/, "");

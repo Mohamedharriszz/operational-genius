@@ -64,6 +64,7 @@ export default function AgentStudioPage() {
   const [knowledge, setKnowledge] = useState<KnowledgeStatus | null>(null);
   const [report, setReport] = useState<Investigation | null>(null);
   const [query, setQuery] = useState("");
+  const [reviewerToken, setReviewerToken] = useState("");
   const [evidence, setEvidence] = useState<Evidence[]>([]);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState("");
@@ -121,11 +122,19 @@ export default function AgentStudioPage() {
 
   async function uploadDocument() {
     if (!file || busy) return;
+    if (!reviewerToken.trim()) {
+      setError("Enter the reviewer token before uploading a document.");
+      return;
+    }
     setBusy("upload"); setError(""); setNotice("");
     try {
       const body = new FormData();
       body.append("file", file);
-      const response = await fetch(API + "/api/v1/knowledge/ingest", { method: "POST", body });
+      const response = await fetch(API + "/api/v1/knowledge/ingest", {
+        method: "POST",
+        headers: { "X-Demo-Reviewer-Token": reviewerToken.trim() },
+        body
+      });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || "Document indexing failed.");
       setNotice(data.message + ": " + data.document + " · " + data.chunks_added + " chunks.");
@@ -138,11 +147,18 @@ export default function AgentStudioPage() {
 
   async function searchKnowledge() {
     if (query.trim().length < 3 || busy) return;
+    if (!reviewerToken.trim()) {
+      setError("Enter the reviewer token before searching private knowledge documents.");
+      return;
+    }
     setBusy("search"); setError(""); setNotice(""); setEvidence([]);
     try {
       const response = await fetch(API + "/api/v1/knowledge/search", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-Demo-Reviewer-Token": reviewerToken.trim()
+        },
         body: JSON.stringify({ query, top_k: 5 })
       });
       const data = await response.json();
@@ -234,6 +250,10 @@ export default function AgentStudioPage() {
 
           <article className="panel" style={{padding:20,marginBottom:17}}>
             <div className="panel-heading"><div><h2>Knowledge workspace</h2><p>Upload policy documents and inspect retrieved passages. Supported formats: PDF, TXT and Markdown (15 MB maximum).</p></div><BookOpen size={19}/></div>
+            <p style={{fontSize:11,color:"#aab8cb",lineHeight:1.6,marginBottom:12}}>Document upload and private knowledge search require reviewer authentication. The token is held only in this page's memory and sent over HTTPS; it is not saved in browser storage.</p>
+            <label style={{display:"grid",gap:8,fontSize:11,color:"#aab8cb",maxWidth:440,marginBottom:14}}>REVIEWER TOKEN
+              <input type="password" value={reviewerToken} onChange={e=>setReviewerToken(e.target.value)} autoComplete="off" placeholder="Enter DEMO_REVIEWER_TOKEN" style={{background:"#131e30",color:"#edf3fc",border:"1px solid #30415a",padding:11,borderRadius:6}}/>
+            </label>
             <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:13,alignItems:"end"}}>
               <label style={{display:"grid",gap:8,fontSize:11,color:"#aab8cb"}}>DOCUMENT TO INDEX
                 <input type="file" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown" onChange={e=>setFile(e.target.files?.[0] || null)} style={{fontSize:11,color:"#aab8cb"}}/>

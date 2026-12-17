@@ -74,12 +74,14 @@ class KnowledgeUploadSecurityTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_missing_reviewer_is_rejected_before_writing(self):
         self.verify_reviewer.side_effect = HTTPException(status_code=401)
+        upload = UploadFile(filename="private.txt", file=io.BytesIO(b"private"))
         with self.assertRaises(HTTPException) as caught:
             await knowledge_routes.upload_knowledge_document(
-                UploadFile(filename="private.txt", file=io.BytesIO(b"private")),
+                upload,
                 reviewer_token=None,
             )
         self.assertEqual(caught.exception.status_code, 401)
+        self.assertTrue(upload.file.closed)
         self.assertEqual(list(self.upload_dir.iterdir()), [])
         self.ingest_document.assert_not_called()
 

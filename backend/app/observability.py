@@ -6,7 +6,7 @@ import uuid
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 from sqlalchemy import func
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.concurrency import run_in_threadpool
@@ -106,6 +106,45 @@ def _database_request_metrics():
             "average_latency_ms": round(float(average_latency), 2),
             "status_codes": {str(code): int(count) for code, count in status_rows},
             "paths": {path: int(count) for path, count in path_rows},
+        }
+    finally:
+        db.close()
+
+
+
+def get_metrics_history(days=7):
+    """Return actual database-backed daily request aggregates for the requested window."""
+    days = max(1, min(int(days), METRIC_RETENTION_DAYS))
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    db = SessionLocal()
+    try:
+        rows = db.query(
+            func.date(ApiRequestMetric.created_at).label("day"),
+            func.count(ApiRequestMetric.id).label("requests"),
+            func.sum(
+                func.case((ApiRequestMetric.status_code >= 500, 1), else_=0)
+            ).label("errors"),
+            func.avg(ApiRequestMetric.latency_ms).label("average_latency_ms"),
+        ).filter(
+            ApiRequestMetric.created_at >= cutoff
+        ).group_by(
+            func.date(ApiRequestMetric.created_at)
+        ).order_by(
+            func.date(ApiRequestMetric.created_at)
+        ).all()
+        return {
+            "persistence": "database",
+            "days": days,
+            "retention_days": METRIC_RETENTION_DAYS,
+            "data": [
+                {
+                    "date": str(row.day),
+                    "requests": int(row.requests or 0),
+                    "errors": int(row.errors or 0),
+                    "average_latency_ms": round(float(row.average_latency_ms or 0), 2),
+                }
+                for row in rows
+            ],
         }
     finally:
         db.close()
@@ -223,6 +262,19 @@ def observability_readiness():
 @router.get("/metrics")
 def observability_metrics():
     return get_metrics()
+
+
+@router.get("/metrics/history")
+def observability_metrics_history(days: int = Query(default=7, ge=1, le=30)):
+    try:
+        return get_metrics_history(days)
+    except Exception as exc:
+        logger.warning(json.dumps({
+            "event": "request_metrics_history_unavailable",
+            "error_type": type(exc).__name__,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }))
+        raise HTTPException(status_code=503, detail="Historical request metrics unavailable") from exc
 
 
 @router.get("/providers")

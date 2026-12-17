@@ -4,10 +4,10 @@ import "./dashboard.css";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  Activity, AlertTriangle, ArrowDownRight, ArrowRight, ArrowUpRight,
-  Bot, Boxes, CheckCircle2, ChevronDown, Clock3, Command, FileSearch,
+  Activity, AlertTriangle, ArrowRight, ArrowUpRight,
+  Bot, Boxes, CheckCircle2, ChevronDown, Clock3, FileSearch,
   LayoutDashboard, LifeBuoy, Menu, MoreHorizontal, Package, Search,
-  Settings2, ShieldCheck, Sparkles, Truck, Workflow, X, Zap
+  ShieldCheck, Sparkles, Truck, Workflow, Zap
 } from "lucide-react";
 
 type Shipment = {
@@ -162,9 +162,9 @@ export default function Home() {
             <div className="og-breadcrumb"><span>Workspace</span><b>/</b><strong>Overview</strong></div>
           </div>
           <div className="og-top-right">
-            <div className="og-command"><Search size={15} /><span>Search workspace</span><kbd><Command size={11} /> K</kbd></div>
+            <div className="og-command"><Activity size={15} /><span>Operations workspace</span></div>
             <span className="og-env-pill"><i /> DEMO ENVIRONMENT</span>
-            <button className="og-top-icon" aria-label="Settings"><Settings2 size={18} /></button>
+            <span className="og-top-icon" aria-hidden="true"><ShieldCheck size={18} /></span>
             <span className="og-top-avatar">MH</span>
           </div>
         </header>
@@ -225,11 +225,11 @@ export default function Home() {
             <article className="og-card og-ai-workflow">
               <div className="og-card-heading"><div><h2>AI investigation workflow</h2><p>Five specialist roles. One reviewable outcome.</p></div><span className="og-workflow-badge"><Sparkles size={13} /> MULTI-AGENT</span></div>
               <div className="og-agent-flow">
-                <div className="og-agent-step"><span className="og-agent-icon"><Activity size={16} /></span><span><strong>Shipment risk</strong><small>Classify operational risk</small></span><CheckCircle2 size={15} /></div>
-                <div className="og-agent-step"><span className="og-agent-icon"><FileSearch size={16} /></span><span><strong>Policy research</strong><small>Retrieve supporting evidence</small></span><CheckCircle2 size={15} /></div>
-                <div className="og-agent-step"><span className="og-agent-icon"><Truck size={16} /></span><span><strong>Carrier strategy</strong><small>Prepare response options</small></span><CheckCircle2 size={15} /></div>
-                <div className="og-agent-step"><span className="og-agent-icon"><Bot size={16} /></span><span><strong>Customer communication</strong><small>Draft an unsent update</small></span><CheckCircle2 size={15} /></div>
-                <div className="og-agent-step"><span className="og-agent-icon"><ShieldCheck size={16} /></span><span><strong>Supervisor review</strong><small>Consolidate recommendations</small></span><ShieldCheck size={15} /></div>
+                <div className="og-agent-step"><span className="og-agent-icon"><Activity size={16} /></span><span><strong>Shipment risk</strong><small>Classify operational risk</small></span><span className="og-step-index">01</span></div>
+                <div className="og-agent-step"><span className="og-agent-icon"><FileSearch size={16} /></span><span><strong>Policy research</strong><small>Retrieve supporting evidence</small></span><span className="og-step-index">02</span></div>
+                <div className="og-agent-step"><span className="og-agent-icon"><Truck size={16} /></span><span><strong>Carrier strategy</strong><small>Prepare response options</small></span><span className="og-step-index">03</span></div>
+                <div className="og-agent-step"><span className="og-agent-icon"><Bot size={16} /></span><span><strong>Customer communication</strong><small>Draft an unsent update</small></span><span className="og-step-index">04</span></div>
+                <div className="og-agent-step"><span className="og-agent-icon"><ShieldCheck size={16} /></span><span><strong>Supervisor review</strong><small>Consolidate recommendations</small></span><span className="og-step-index">05</span></div>
               </div>
               <Link href="/agent-studio" className="og-workflow-link">Explore the AI workspace <ArrowRight size={14} /></Link>
             </article>

@@ -16,6 +16,9 @@ type Incident = { incident_key?: string; severity?: string; status?: string };
 type Metrics = {
   generated_at?: string;
   uptime_seconds?: number;
+  persistence?: "database" | "process_local_fallback" | string;
+  retention_days?: number;
+  ai_calls_scope?: string;
   requests?: {
     total?: number;
     errors?: number;
@@ -151,7 +154,7 @@ export default function AnalyticsPage() {
             <article className="metric-card"><div className="metric-top"><span>Total Shipments</span><div className="metric-icon"><Package size={18}/></div></div><div className="metric-value">{snapshot.summary ? format(totalShipments) : "—"}</div><div className="metric-change"><span>{snapshot.summary?.data_source || "Waiting for shipment API"}</span></div></article>
             <article className="metric-card"><div className="metric-top"><span>Delivered Share</span><div className="metric-icon"><CheckCircle2 size={18}/></div></div><div className="metric-value">{snapshot.summary ? deliveryRate.toFixed(1) + "%" : "—"}</div><div className="metric-change"><span>{format(delivered)} delivered · current snapshot</span></div></article>
             <article className="metric-card"><div className="metric-top"><span>Delayed Shipments</span><div className="metric-icon"><AlertTriangle size={18}/></div></div><div className="metric-value">{snapshot.summary ? format(delayed) : "—"}</div><div className="metric-change"><span>Requires operational review</span></div></article>
-            <article className="metric-card"><div className="metric-top"><span>API Requests</span><div className="metric-icon"><Activity size={18}/></div></div><div className="metric-value">{request ? format(requestTotal) : "—"}</div><div className="metric-change"><span>{request ? number(request.errors) + " server errors · process-local" : "Waiting for telemetry"}</span></div></article>
+            <article className="metric-card"><div className="metric-top"><span>API Requests</span><div className="metric-icon"><Activity size={18}/></div></div><div className="metric-value">{request ? format(requestTotal) : "—"}</div><div className="metric-change"><span>{request ? number(request.errors) + " server errors · " + (snapshot.metrics?.persistence === "database" ? "database-backed" : "process-local fallback") : "Waiting for telemetry"}</span></div></article>
           </section>
 
           <section className="content-grid analytics-grid">
@@ -171,14 +174,14 @@ export default function AnalyticsPage() {
 
           <section className="content-grid analytics-grid">
             <article className="panel">
-              <div className="panel-heading"><div><h2>API reliability</h2><p>In-memory process telemetry · resets on backend restart</p></div><span className="live-tag"><span/> TELEMETRY</span></div>
+              <div className="panel-heading"><div><h2>API reliability</h2><p>{snapshot.metrics?.persistence === "database" ? "Database-persisted request telemetry" : "Process-local fallback telemetry"}</p></div><span className="live-tag"><span/> {snapshot.metrics?.persistence === "database" ? "DATABASE" : "FALLBACK"}</span></div>
               <div className="analytics-reliability">
                 <div><span>Server error rate</span><strong>{request ? number(request.error_rate_percent).toFixed(2) + "%" : "—"}</strong></div>
                 <div><span>Average latency</span><strong>{request ? number(request.average_latency_ms).toFixed(1) + " ms" : "—"}</strong></div>
                 <div><span>Backend uptime</span><strong>{snapshot.metrics ? Math.floor(number(snapshot.metrics.uptime_seconds) / 3600) + "h " + Math.floor(number(snapshot.metrics.uptime_seconds) % 3600 / 60) + "m" : "—"}</strong></div>
                 <div><span>Tracked incidents</span><strong>{format(snapshot.incidents.length)}</strong></div>
               </div>
-              <div className="analytics-footnote">Metrics describe this running backend process, not a durable historical time series.</div>
+              <div className="analytics-footnote">{snapshot.metrics?.persistence === "database" ? "Request totals, status codes, latency and paths persist in the database with " + number(snapshot.metrics.retention_days) + "-day retention. Uptime and AI event counters remain process-local." : "Database metrics are unavailable; request figures are a process-local fallback and reset on restart."}</div>
             </article>
             <article className="panel">
               <div className="panel-heading"><div><h2>Most requested API paths</h2><p>Top paths observed by the current process</p></div></div>
@@ -187,12 +190,12 @@ export default function AnalyticsPage() {
           </section>
 
           {aiEvents.length > 0 && <article className="panel analytics-ai-panel">
-            <div className="panel-heading"><div><h2>AI runtime events</h2><p>Agent and LLM availability events recorded by the backend</p></div><span className="live-tag"><span/> PROCESS METRICS</span></div>
+            <div className="panel-heading"><div><h2>AI runtime events</h2><p>{snapshot.metrics?.ai_calls_scope || "Process-local agent and LLM event counters"}</p></div><span className="live-tag"><span/> PROCESS METRICS</span></div>
             <div className="analytics-ai-grid">{aiEvents.map(([event, count]) => <div key={event}><span>{titleCase(event)}</span><strong>{format(number(count))}</strong></div>)}</div>
           </article>}
 
           <footer>OPERATIONAL GENIUS · STAGE 14 · ANALYTICS WORKSPACE</footer>
-          <p className="analytics-disclaimer">Data is drawn from the deployed demo database and process-local telemetry. No fabricated historical charts or business KPIs are displayed. This page is read-only.</p>
+          <p className="analytics-disclaimer">Shipment and incident figures are current database snapshots. API request metrics use database persistence when available; uptime and AI event counters remain process-local. No fabricated historical charts or business KPIs are displayed. This page is read-only.</p>
         </div>
       </section>
     </main>

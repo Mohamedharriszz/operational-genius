@@ -28,6 +28,7 @@ export default function AIOperationsPage() {
   const [report, setReport] = useState<Report | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [approvalCreated, setApprovalCreated] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [updated, setUpdated] = useState("");
@@ -71,26 +72,41 @@ export default function AIOperationsPage() {
   }
 
   async function requestApproval() {
-    if (!report) return;
+    if (!report || saving || approvalCreated) return;
     const actions = report.carrier_strategy?.recommended_actions || [];
     setSaving(true);
     setError("");
     setNotice("");
     try {
-      const response = await fetch("/api/ai-operations/approval", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          shipment_id: report.shipment_id,
-          requested_action: actions.join(" "),
-          rationale: `AI-assisted ${report.risk_assessment?.risk_level || "unrated"} risk review. Policy evidence: ${report.policy_research?.evidence_count || 0}. Human review required; no action executed.`
-        })
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.detail || data.error || "Could not create approval request.");
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 25000);
+      let response: Response;
+      try {
+        response = await fetch("/api/ai-operations/approval", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            shipment_id: report.shipment_id,
+            requested_action: actions.join(" "),
+            rationale: `AI-assisted ${report.risk_assessment?.risk_level || "unrated"} risk review. Policy evidence: ${report.policy_research?.evidence_count || 0}. Human review required; no action executed.`
+          }),
+          signal: controller.signal
+        });
+      } finally {
+        window.clearTimeout(timeout);
+      }
+      const raw = await response.text();
+      let data: Record<string, unknown>;
+      try { data = JSON.parse(raw); }
+      catch { data = { error: raw || "The server returned an unreadable response." }; }
+      if (!response.ok) throw new Error(String(data.detail || data.error || "Could not create approval request."));
+      setApprovalCreated(true);
       setNotice(`Approval request #${data.approval_id} created as ${data.status}. No action was executed.`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create approval request.");
+      const message = err instanceof Error && err.name === "AbortError"
+        ? "The request timed out. Its outcome may be uncertain—check Approvals before trying again."
+        : err instanceof Error ? err.message : "Could not create approval request.";
+      setError(message);
     } finally {
       setSaving(false);
     }
@@ -177,7 +193,7 @@ export default function AIOperationsPage() {
             <article className="panel" style={{marginTop:17}}>
               <div className="panel-heading"><div><h2>Human Approval Handoff</h2><p>Create a pending approval request from these recommendations.</p></div></div>
               <div className="recommendation"><div className="recommendation-icon"><ShieldCheck size={18}/></div><div><strong>Human decision required</strong><p>Submitting creates an approval record only. It does not approve the request or execute any action.</p></div></div>
-              <button className="text-button" disabled={saving || !actions.length} onClick={requestApproval} style={{marginTop:14,background:"#244a78",color:"#fff",padding:"10px 15px",borderRadius:6,opacity:saving ? 0.65 : 1}}>{saving ? "Creating request…" : "Create human approval request"}</button>
+              <button className="text-button" disabled={saving || approvalCreated || !actions.length} onClick={requestApproval} style={{marginTop:14,background:"#244a78",color:"#fff",padding:"10px 15px",borderRadius:6,opacity:saving || approvalCreated ? 0.65 : 1}}>{saving ? "Creating request…" : approvalCreated ? "Approval request created" : "Create human approval request"}</button>
             </article>
           </>}
           <footer>OPERATIONAL GENIUS · Stage 12.5 · LangGraph multi-agent operations · Human approval required · Simulation only</footer>

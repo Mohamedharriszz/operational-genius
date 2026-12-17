@@ -1,0 +1,134 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { AlertTriangle, Activity, ArrowLeft, Clock3, LayoutDashboard, Package, ShieldCheck, Truck } from "lucide-react";
+
+type Incident = {
+  incident_key: string;
+  title: string;
+  description: string;
+  severity: string;
+  status: string;
+  shipment_id?: string | null;
+  source: string;
+  created_by: string;
+  created_at: string;
+  updated_at?: string | null;
+};
+
+type HistoryEvent = {
+  id: number;
+  event_type: string;
+  actor_id: string;
+  details: Record<string, unknown>;
+  created_at: string | null;
+};
+
+type HistoryResponse = {
+  incident: Incident;
+  history: HistoryEvent[];
+  total_events: number;
+  data_source: string;
+};
+
+const titleCase = (value: string) => value.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+
+export default function IncidentDetailPage() {
+  const params = useParams<{ incidentKey: string }>();
+  const incidentKey = decodeURIComponent(params.incidentKey || "");
+  const [data, setData] = useState<HistoryResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 16000);
+    async function load() {
+      setLoading(true);
+      setError("");
+      try {
+        const response = await fetch(`/api/incidents/${encodeURIComponent(incidentKey)}/history`, {
+          cache: "no-store",
+          signal: controller.signal
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || `Could not load incident history (HTTP ${response.status}).`);
+        setData(payload);
+      } catch (err) {
+        setError(err instanceof Error && err.name === "AbortError" ? "Incident history request timed out. Refresh the page." : err instanceof Error ? err.message : "Could not load incident history.");
+      } finally {
+        clearTimeout(timeout);
+        setLoading(false);
+      }
+    }
+    if (incidentKey) void load();
+    return () => { controller.abort(); clearTimeout(timeout); };
+  }, [incidentKey]);
+
+  const incident = data?.incident;
+
+  return (
+    <main className="app-shell">
+      <aside className="sidebar">
+        <div className="brand"><div className="brand-icon"><AlertTriangle size={22}/></div><div><strong>OPERATIONAL</strong><span>GENIUS</span></div></div>
+        <div className="workspace"><span className="workspace-dot"/> DEMO LOGISTICS CO.</div>
+        <div className="nav-label">WORKSPACE</div>
+        <nav>
+          <Link className="nav-item" href="/"><LayoutDashboard size={18}/> Overview</Link>
+          <Link className="nav-item" href="/ai-operations"><Activity size={18}/> AI Operations</Link>
+          <Link className="nav-item active" href="/incidents"><AlertTriangle size={18}/> Incidents</Link>
+          <Link className="nav-item" href="/approvals"><ShieldCheck size={18}/> Approvals</Link>
+          <Link className="nav-item" href="/shipments"><Truck size={18}/> Shipments</Link>
+          <Link className="nav-item" href="/executions"><Package size={18}/> Executions</Link>
+        </nav>
+        <div className="sidebar-bottom"><span className="online-dot"/> Backend connected<span>v0.3.0</span></div>
+      </aside>
+      <section className="main-area">
+        <header className="topbar"><div className="breadcrumb"><Link href="/" style={{color:"inherit",textDecoration:"none"}}>Workspace</Link><span>/</span><Link href="/incidents" style={{color:"inherit",textDecoration:"none"}}>Incidents</Link><span>/</span>{incidentKey}</div><div className="top-actions"><div className="demo-label">AUDIT HISTORY</div></div></header>
+        <div className="content">
+          <section className="welcome">
+            <div><div className="eyebrow"><span/> INCIDENT RECORD</div><h1>Incident detail</h1><p>Review the incident record and its persisted audit timeline.</p></div>
+            <Link className="text-button" href="/incidents"><ArrowLeft size={15} style={{verticalAlign:"middle",marginRight:5}}/> Back to incidents</Link>
+          </section>
+          {loading && <article className="panel"><p>Loading incident history…</p></article>}
+          {error && <article className="panel"><p className="incident-feedback error" role="alert">{error}</p><button className="text-button" onClick={()=>window.location.reload()}>Retry</button></article>}
+          {incident && (
+            <>
+              <section className="metric-grid">
+                <article className="metric-card"><div className="metric-top"><span>Current Status</span><div className="metric-icon"><Activity size={18}/></div></div><div className="metric-value" style={{fontSize:24}}>{titleCase(incident.status)}</div><div className="metric-change"><span>Persisted database status</span></div></article>
+                <article className="metric-card"><div className="metric-top"><span>Severity</span><div className="metric-icon"><AlertTriangle size={18}/></div></div><div className="metric-value" style={{fontSize:24}}>{titleCase(incident.severity)}</div><div className="metric-change"><span>Incident priority</span></div></article>
+                <article className="metric-card"><div className="metric-top"><span>Audit Events</span><div className="metric-icon"><ShieldCheck size={18}/></div></div><div className="metric-value">{data?.total_events ?? 0}</div><div className="metric-change"><span>Recorded for this incident</span></div></article>
+                <article className="metric-card"><div className="metric-top"><span>Related Shipment</span><div className="metric-icon"><Truck size={18}/></div></div><div className="metric-value" style={{fontSize:22}}>{incident.shipment_id || "—"}</div><div className="metric-change"><span>Linked operational record</span></div></article>
+              </section>
+              <article className="panel">
+                <div className="panel-heading"><div><h2>{incident.title}</h2><p>{incident.incident_key} · Created by {incident.created_by} · Source: {incident.source}</p></div></div>
+                <p style={{color:"var(--muted)",lineHeight:1.7}}>{incident.description || "No incident description provided."}</p>
+                <div className="incident-detail-meta"><span>Created: {new Date(incident.created_at).toLocaleString()}</span><span>Last updated: {incident.updated_at ? new Date(incident.updated_at).toLocaleString() : "Not available"}</span></div>
+              </article>
+              <article className="panel">
+                <div className="panel-heading"><div><h2><Clock3 size={17} style={{verticalAlign:"middle",marginRight:7}}/>Audit timeline</h2><p>Chronological database events for {incident.incident_key}.</p></div></div>
+                <div className="incident-timeline">
+                  {(data?.history || []).map(event => (
+                    <div className="incident-timeline-event" key={event.id}>
+                      <div className="incident-timeline-dot"/>
+                      <div className="incident-timeline-body">
+                        <strong>{titleCase(event.event_type)}</strong>
+                        <small>{event.created_at ? new Date(event.created_at).toLocaleString() : "Timestamp unavailable"} · Actor: {event.actor_id}</small>
+                        {event.details && Object.keys(event.details).length > 0 && <pre>{JSON.stringify(event.details, null, 2)}</pre>}
+                      </div>
+                    </div>
+                  ))}
+                  {!loading && (data?.history.length || 0) === 0 && <p>No audit events are currently recorded for this incident.</p>}
+                </div>
+                <div className="recommendation-foot"><ShieldCheck size={15}/> Read-only audit view · No operational action can be triggered here</div>
+              </article>
+            </>
+          )}
+          <footer>OPERATIONAL GENIUS · Stage 12.8.3 · Incident detail and audit history</footer>
+        </div>
+      </section>
+    </main>
+  );
+}

@@ -14,6 +14,8 @@ WEBHOOK_FILE = APP_DIR / "webhook_events.jsonl"
 TIMEOUT = 15
 WEATHER_CACHE_TTL_SECONDS = 300
 _weather_cache = {}
+_WEATHER_RATE_LIMIT_COOLDOWN_SECONDS = 300
+_weather_rate_limited_until = 0.0
 
 
 def utc_now():
@@ -157,6 +159,7 @@ def get_weather(latitude: float = 13.0827, longitude: float = 80.2707):
     if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
         raise HTTPException(status_code=400, detail="Invalid coordinates")
 
+    global _weather_rate_limited_until
     cache_key = (round(latitude, 4), round(longitude, 4))
     now = datetime.now(timezone.utc).timestamp()
     cached = _weather_cache.get(cache_key)
@@ -164,7 +167,14 @@ def get_weather(latitude: float = 13.0827, longitude: float = 80.2707):
     if cached and now - cached["cached_at"] < WEATHER_CACHE_TTL_SECONDS:
         data = cached["data"]
     else:
-        data = external_get(
+        if now < _weather_rate_limited_until:
+            raise HTTPException(
+                status_code=503,
+                detail="Weather provider rate limit cooldown active; retry later",
+                headers={"Retry-After": str(int(_weather_rate_limited_until - now))}
+            )
+        try:
+            data = external_get(
             "https://api.open-meteo.com/v1/forecast",
             {
                 "latitude": latitude,
@@ -175,7 +185,16 @@ def get_weather(latitude: float = 13.0827, longitude: float = 80.2707):
                 ),
                 "timezone": "auto"
             }
-        )
+            )
+        except HTTPException as exc:
+            if exc.status_code == 503 and "rate limit" in str(exc.detail).lower():
+                _weather_rate_limited_until = now + _WEATHER_RATE_LIMIT_COOLDOWN_SECONDS
+                raise HTTPException(
+                    status_code=503,
+                    detail="Weather provider rate limit cooldown active; retry later",
+                    headers={"Retry-After": str(_WEATHER_RATE_LIMIT_COOLDOWN_SECONDS)}
+                )
+            raise
         if data.get("current"):
             _weather_cache[cache_key] = {"cached_at": now, "data": data}
 

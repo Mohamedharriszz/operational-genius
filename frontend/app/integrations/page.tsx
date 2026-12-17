@@ -5,8 +5,8 @@ import Link from "next/link";
 import { Activity, AlertTriangle, Bot, CheckCircle2, Clock3, Database, LayoutDashboard, Package, RefreshCw, ShieldCheck, Truck, Zap, Cloud, BookOpen, Route } from "lucide-react";
 
 type Check = { name: string; status: string; detail: string; checkedAt?: string; meta?: string };
-const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\\/+$/, "");
-const label = (s: string) => s.replace(/_/g, " ").replace(/\\b\\w/g, c => c.toUpperCase());
+const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
+const label = (s: string) => s.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
 const isHealthy = (s: string) => ["healthy", "available", "connected", "ready", "indexed"].includes(s.toLowerCase());
 
 export default function IntegrationsPage() {

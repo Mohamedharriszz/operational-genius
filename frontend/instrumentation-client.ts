@@ -7,7 +7,7 @@ const token = rawToken?.trim();
 if (token) {
   posthog.init(token, {
     api_host: "/ingest",
-    ui_host: process.env.NEXT_PUBLIC_POSTHOG_HOST?.includes("eu.") ? "https://eu.posthog.com" : "https://us.posthog.com", // The PostHog app for your region
+    ui_host: process.env.NEXT_PUBLIC_POSTHOG_HOST?.includes("eu.") ? "https://eu.posthog.com" : "https://eu.posthog.com", // The PostHog app for your region
     // Include the defaults option as required by PostHog
     defaults: "2026-08-30",
     // Explicitly disable broad DOM capture and session replay for operational screens.

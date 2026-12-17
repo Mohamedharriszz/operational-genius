@@ -74,10 +74,10 @@ def multi_agent_investigate(
 
     except HTTPException:
         raise
-    except Exception as exc:
+    except Exception:
         raise HTTPException(
             status_code=500,
-            detail=f"Multi-agent investigation failed: {str(exc)}"
+            detail="Multi-agent investigation failed. Check server logs."
         )
     finally:
         db.close()

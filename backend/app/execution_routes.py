@@ -77,7 +77,7 @@ def execute_approved_action(
     try:
         approval = db.query(ApprovalRequest).filter(
             ApprovalRequest.id == approval_id
-        ).first()
+        ).with_for_update().first()
 
         if approval is None:
             raise HTTPException(404, "Approval request not found.")
@@ -108,7 +108,7 @@ def execute_approved_action(
 
         record = db.query(ExecutionRecord).filter(
             ExecutionRecord.approval_id == approval_id
-        ).first()
+        ).with_for_update().first()
 
         if record and record.status == "succeeded":
             return {

@@ -96,7 +96,7 @@ export default function IntegrationsPage() {
         </nav>
         <div className="nav-label second-label">MANAGEMENT</div>
         <nav><Link href="/integrations" className="nav-item active"><Package size={18}/> Integrations</Link></nav>
-        <div className="sidebar-bottom"><span className="online-dot"/> Integration health<span>v0.3.0</span></div>
+        <div className="sidebar-bottom"><span className="online-dot"/> Integration health<span>DEMO BUILD</span></div>
       </aside>
       <section className="main-area">
         <header className="topbar"><div className="breadcrumb"><Link href="/" style={{color:"inherit",textDecoration:"none"}}>Workspace</Link><span>/</span> Integrations</div><div className="top-actions"><div className="demo-label">CONNECTIVITY & SYSTEM HEALTH</div></div></header>
@@ -136,7 +136,7 @@ export default function IntegrationsPage() {
               <div className="recommendation-foot"><CheckCircle2 size={15}/> Approval gate active · Simulation only</div>
             </article>
           </section>
-          <footer>OPERATIONAL GENIUS · Stage 13.3 · Observability & provider telemetry · Live endpoint probes</footer>
+          <footer>OPERATIONAL GENIUS · DEMO ENVIRONMENT · Observability & provider telemetry · Provider health checks</footer>
         </div>
       </section>
     </main>

@@ -139,7 +139,7 @@ export default function IncidentsPage() {
           <Link className="nav-item" href="/integrations">Integrations</Link>
           <Link className="nav-item" href="/analytics">Analytics</Link>
         </nav>
-        <div className="sidebar-bottom"><span className="online-dot"/> Backend connected<span>v0.3.0</span></div>
+        <div className="sidebar-bottom"><span className="online-dot"/> Backend connected<span>DEMO BUILD</span></div>
       </aside>
       <section className="main-area">
         <header className="topbar">
@@ -185,7 +185,7 @@ export default function IncidentsPage() {
             </table></div>
             <div className="recommendation-foot"><ShieldCheck size={15}/> Database-backed incident register · Creation is audited</div>
           </article>
-          <footer>OPERATIONAL GENIUS · Stage 12.8 · Database-backed incident management</footer>
+          <footer>OPERATIONAL GENIUS · DEMO ENVIRONMENT · Database-backed incident management</footer>
         </div>
       </section>
     </main>

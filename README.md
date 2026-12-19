@@ -2,6 +2,10 @@
 
 **AI-assisted logistics operations workspace with a human approval gate.**
 
+- **Live demo:** https://operational-genius.vercel.app/
+- **Source:** https://github.com/Mohamedharriszz/operational-genius
+- **Portfolio case study:** [Engineering decisions, architecture, challenges, and limitations](docs/PORTFOLIO_CASE_STUDY.md)
+
 Operational Genius demonstrates shipment visibility, incident context, policy retrieval, coordinated specialist agents, human approvals, simulation-only execution, and operational observability.
 
 > **Demo transparency:** shipment and incident records are simulated. Carrier notifications and escalations are simulation-only. The project is not connected to a real carrier or ERP and does not claim a production SLA.
@@ -31,7 +35,7 @@ FastAPI service
   +-- Open-Meteo / OSRM public APIs
 ```
 
-See [Architecture](docs/ARCHITECTURE.md), [Security model](docs/SECURITY_MODEL.md), and [API and data notes](docs/API_AND_DATA.md).
+See the [portfolio case study](docs/PORTFOLIO_CASE_STUDY.md), [Architecture](docs/ARCHITECTURE.md), [Security model](docs/SECURITY_MODEL.md), [operations workflow validation](docs/OPERATIONS_WORKFLOW_VALIDATION.md), and [API and data notes](docs/API_AND_DATA.md).
 
 ## Run locally
 
@@ -113,6 +117,6 @@ After deployment, run `python scripts/smoke_test.py` against the API. See [Demo 
 
 ## Project status
 
-Stages 15–17 cover Agent Studio integration, security/comprehensive testing, and portfolio/pilot readiness. The current development branches are validated independently; production deployment remains a separate approval and verification step.
+The deployed portfolio demo includes shipment visibility, five sequential LangGraph roles, reviewer authentication, a human approval queue, audit history, allow-listed simulation-only execution, and request observability. Stage 28 adds regression coverage for approval, incident audit, and execution idempotency. The project uses simulated logistics records and is not a live carrier/ERP integration. See the operations workflow validation and portfolio case study for the tested boundaries and known limitations.
 
 This is a portfolio demonstration. Confirm data rights, security controls, service contracts, backups, and operational support before adapting it for a real business.

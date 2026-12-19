@@ -583,3 +583,10 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .ai-operations-page .panel, .approvals-page .panel { overflow-x: auto; }
   .ai-operations-page .panel button, .approvals-page .panel button { min-height: 42px; }
 }
+
+
+/* Stage 22 — consistent inline feedback and navigation links across operational screens. */
+.app-error { color: #b5474b !important; background: #fff5f5; border: 1px solid #f3d5d6; border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.5; }
+.app-inline-link { color: #3268d8 !important; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.app-inline-link:hover { color: #204fae !important; }
+.app-muted-note { color: #718097 !important; font-size: 11px; }

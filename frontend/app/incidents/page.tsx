@@ -1,3 +1,4 @@
+import Link from "next/link";
 "use client";
 
 import { AlertTriangle, Clock3, RefreshCw, ShieldCheck, PlusCircle } from "lucide-react";

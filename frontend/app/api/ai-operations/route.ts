@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse, after } from "next/server";
 import { emitLog, flushLogs } from "@/lib/posthog-logs";
+import { requireReviewerSession, hasSameOrigin } from "@/lib/reviewer-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,10 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  if (!hasSameOrigin(request)) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  const authFailure = requireReviewerSession(request);
+  if (authFailure) return authFailure;
+
   const base = backendBase();
   const reviewerToken = process.env.DEMO_REVIEWER_TOKEN;
   if (!base || !reviewerToken) {

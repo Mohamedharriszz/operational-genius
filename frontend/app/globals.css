@@ -467,3 +467,55 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Stage 20 — Agent Studio adopts the same light enterprise workspace. */
+.agent-studio-page .panel { border-radius: 15px; }
+.agent-studio-page .panel-heading { align-items: flex-start; gap: 14px; }
+.agent-studio-page .panel-heading p { max-width: 760px; line-height: 1.6; }
+.agent-studio-page .panel [style*="background:#131e30"],
+.agent-studio-page .panel [style*="background: #131e30"] {
+  background: #f7f9fc !important;
+  border-color: #e3e9f1 !important;
+  color: #26364d !important;
+}
+.agent-studio-page .panel [style*="color:#edf3fc"],
+.agent-studio-page .panel [style*="color: #edf3fc"],
+.agent-studio-page .panel [style*="color:#aab8cb"],
+.agent-studio-page .panel [style*="color: #aab8cb"],
+.agent-studio-page .panel [style*="color:#c5d2e4"],
+.agent-studio-page .panel [style*="color: #c5d2e4"],
+.agent-studio-page .panel [style*="color:#9eacc0"],
+.agent-studio-page .panel [style*="color: #9eacc0"],
+.agent-studio-page .panel [style*="color:#8292a8"],
+.agent-studio-page .panel [style*="color: #8292a8"] { color: #64748b !important; }
+.agent-studio-page .panel [style*="background:#0b1321"],
+.agent-studio-page .panel [style*="background: #0b1321"],
+.agent-studio-page .panel [style*="background:#0b1422"],
+.agent-studio-page .panel [style*="background: #0b1422"] {
+  background: #f4f7fb !important;
+  color: #26364d !important;
+  border: 1px solid #e2e8f0;
+}
+.agent-studio-page .panel input,
+.agent-studio-page .panel select { min-height: 43px; padding: 10px 12px !important; border-radius: 9px !important; }
+.agent-studio-page .panel input:focus,
+.agent-studio-page .panel select:focus { border-color: #7da5ed !important; box-shadow: 0 0 0 3px rgba(50,104,216,.1); outline: none; }
+.agent-studio-page .panel button.text-button { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 9px !important; }
+.agent-studio-page .panel button.text-button:not(:disabled) { box-shadow: 0 4px 12px rgba(50,104,216,.13); }
+.agent-studio-page .panel button.text-button:disabled { box-shadow: none; }
+.agent-studio-page .panel [style*="borderTop:1px solid #26374d"],
+.agent-studio-page .panel [style*="border-top:1px solid #26374d"] { border-top-color: #e8edf4 !important; }
+.agent-studio-page .panel details summary { color: #3268d8; cursor: pointer; font-weight: 700; }
+.agent-studio-page .panel pre { overflow-wrap: anywhere; border-radius: 10px !important; }
+.agent-studio-page .panel [style*="fontSize:10"],
+.agent-studio-page .panel [style*="font-size:10"] { letter-spacing: .015em; }
+.agent-studio-page .panel .metric-card { box-shadow: none; }
+.agent-studio-page footer { color: #8290a3; border-top: 1px solid #e5eaf1; padding-top: 18px; margin-top: 22px; font-size: 10px; }
+@media (max-width: 680px) {
+  .agent-studio-page .panel-heading { flex-direction: column; }
+  .agent-studio-page .panel-heading > .demo-label,
+  .agent-studio-page .panel-heading > .live-tag { align-self: flex-start; }
+  .agent-studio-page .panel { margin-bottom: 12px !important; }
+  .agent-studio-page .panel [style*="grid-template-columns:repeat(auto-fit"] { grid-template-columns: 1fr !important; }
+}

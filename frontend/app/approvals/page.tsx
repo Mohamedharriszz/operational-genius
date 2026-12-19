@@ -124,7 +124,7 @@ export default function ApprovalsPage() {
           <Link className="nav-item" href="/integrations">Integrations</Link>
           <Link className="nav-item" href="/analytics">Analytics</Link>
         </nav>
-        <div className="sidebar-bottom"><span className="online-dot"/> Reviewer-authenticated view<span>v0.5.0</span></div>
+        <div className="sidebar-bottom"><span className="online-dot"/> Reviewer-authenticated view<span>DEMO BUILD</span></div>
       </aside>
       <section className="main-area">
         <header className="topbar"><div className="breadcrumb"><Link href="/" style={{color:"inherit",textDecoration:"none"}}>Workspace</Link><span>/</span> Approvals</div><div className="top-actions"><div className="demo-label">HUMAN CONTROL GATE</div></div></header>
@@ -153,7 +153,7 @@ export default function ApprovalsPage() {
               {!error && events.length===0 && <tr><td colSpan={5}>No audit events found.</td></tr>}
             </tbody></table></div>
           </article>
-          <footer>OPERATIONAL GENIUS · Stage 12.6 · Reviewer decisions · Audit-governed workflow</footer>
+          <footer>OPERATIONAL GENIUS · DEMO ENVIRONMENT · Reviewer decisions · Audit-governed workflow</footer>
           <p style={{color:"#718199",fontSize:10,marginTop:8}}>Reviewer credentials stay server-side. Duplicate or previously decided requests are rejected. Approval records a decision only; execution remains a separate, controlled operation.</p>
         </div>
       </section>

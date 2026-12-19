@@ -9,56 +9,62 @@
 **API contract:** https://operational-genius.onrender.com/openapi.json  
 **Swagger UI:** https://operational-genius.onrender.com/docs
 
-### Changes completed in this release pass
+## Verified repository and deployment state
 
-- [x] PR #18 — recruiter demo guide and evidence checklist merged to main.
-- [x] PR #19 — Analytics incident reads use the authenticated same-origin proxy; Knowledge Retrieval health uses a server-side authenticated proxy; merged to main.
-- [x] Both PR previews reached Vercel READY before merge.
-- [x] Latest PR #19 head commit passed the GitHub Actions `frontend-quality` job and Vercel preview status.
-- [x] Corrected the backend URL trailing-slash normalization in the knowledge health proxy before final preview.
-- [x] Retrieved and reviewed the deployed OpenAPI 3.1.0 definition: 30 paths, 39 operations, and 13 reusable schemas.
-- [x] Recruiter guide documents the three-minute walkthrough, evidence checklist, privacy rules, and honest project limitations.
+- GitHub `main` includes documentation commit `ba12c6639eb6d0ebb6dae9c007311bdbabc002c9`.
+- Vercel production deployment `dpl_5Kd4FpyJyQQA8BXLnuLchPHji6fP` is **READY** and owns the `operational-genius.vercel.app` production alias. Its frontend source commit is `bd59ae1f73bf3511341a098f33362351bae1e088`.
+- Render service `operational-genius` is active. Its latest live backend deployment is `dep-dcj7g0rtqb8s73bi7q8g`, commit `085ca2dd2fd9b327b3000d15809bd7948b5bb13f`, status **live**.
+- The newer GitHub commit `ba12c663` changes documentation only. The Vercel deployment query returned no deployment for that commit, and Render's backend root directory has not changed. The currently live frontend/backend commits are therefore recorded separately rather than incorrectly claiming both services run the GitHub documentation commit.
+- PR #19 frontend-quality workflow run #177 completed successfully. The documentation-only `ba12c663` commit has no matching push-event workflow run in the queried workflow history.
 
-### Main and deployment state at snapshot time
+## Read-only production smoke checks
 
-- Main after merges: `bd59ae1f73bf3511341a098f33362351bae1e088`.
-- Vercel production deployment for that main commit was **QUEUED** when checked. The prior production deployment remained READY on `085ca2dd2fd9b327b3000d15809bd7948b5bb13f`.
-- A Vercel production deployment for the preceding documentation merge commit was BUILDING at the time of the check.
-- Render deployment of the new merged commit had not yet been independently confirmed in this snapshot.
-- Therefore, **the PRs are merged, but the final production rollout is not yet marked complete**. Recheck Vercel and Render after their deployment queues settle.
+Checked on 2026-12-19; no records were created, edited, or deleted.
 
-## Verification matrix
-
-| Area | State | Evidence / limitation |
+| Surface / endpoint | Result | Evidence |
 |---|---|---|
-| Public frontend | Previously verified | Home page loaded and displayed simulated demo records |
-| Reviewer login page | Page verified; successful login not verified | Login page loads; no credential was submitted during the audit |
-| Anonymous protected-page routing | Verified | Analytics and Integrations redirected to reviewer login |
-| Backend health | Verified before this merge | `GET /health` returned 200 |
-| Shipment summary/list | Verified before this merge | Public read-only calls returned 200 and demo records |
-| Integrations registry | Verified before this merge | Registry endpoint returned 200 |
-| Agent status | Verified before this merge | Human approval required; automatic execution disabled |
-| Knowledge status without token | Verified rejection | Returned 401 as expected |
-| Authenticated Analytics after PR #19 | Preview build verified; authenticated UI not end-to-end verified | Preview is protected by Vercel Deployment Protection; no valid reviewer session was used |
-| Knowledge health proxy after PR #19 | Build verified; authenticated live response not verified | Requires private reviewer session and correctly configured server-side token |
-| Vercel final production rollout | Pending at snapshot time | Main deployment was QUEUED |
-| Render final production rollout | Pending confirmation | New merged commit not yet independently confirmed |
-| Reviewer secret parity | Not independently verified | Values were not read or compared; never infer from redacted secret output |
-| Load, concurrency, penetration testing | Not completed | Not claimed as production certification |
+| Public frontend homepage | PASS | HTTP 200; page content rendered |
+| Frontend `/api/dashboard` | PASS | HTTP 200; summary and five shipment records returned |
+| Backend `/health` | PASS | HTTP 200; `status=healthy` |
+| `/api/v1/shipments/summary` | PASS | HTTP 200; 5 total = 2 in transit + 2 delayed + 1 delivered |
+| `/api/v1/agents/status` | PASS | HTTP 200; LangGraph available; human approval required; automatic execution false; Gemini not configured/disabled |
+| `/api/v1/observability/health` | PASS | HTTP 200; healthy |
+| `/api/v1/observability/readiness` | PASS | HTTP 200; ready; monitoring active |
+| `/api/v1/integrations` | PASS | HTTP 200; six integration entries returned |
+| Backend `/api/v1/knowledge/status` without reviewer credentials | PASS (expected rejection) | HTTP 401 |
+| Backend `/api/v1/incidents` without reviewer credentials | PASS (expected rejection) | HTTP 401 |
+| Frontend `/api/incidents` without reviewer session | PASS (expected rejection) | HTTP 401; `REVIEWER_AUTH_REQUIRED` |
+| Frontend `/api/integration-health/knowledge` without reviewer session | PASS (expected rejection) | HTTP 401; `REVIEWER_AUTH_REQUIRED` |
 
-## Earlier deployment warning — do not confuse with current state
+The shipment summary is internally consistent: 2 + 2 + 1 = 5. The dashboard source computes each status share from the total and caps bar width at 100%; no data-integrity defect was established by the text-only scrape output.
 
-An intermediate Vercel preview for commit `7892b382850f04ee21f9d189a6f5faf7922ef6ee` had state **ERROR**. It was superseded by the corrected preview for commit `494bb464fca92c6321dfe5d3158e61912db95f84`, which reached **READY** and passed the associated frontend-quality workflow. The older failed deployment is retained in history; it is not the latest PR #19 preview.
+## Authentication and security boundary
 
-## Remaining actions before calling the release fully verified
+- Anonymous access to reviewer-only backend routes and same-origin frontend proxy routes is rejected with HTTP 401.
+- Earlier browser checks confirmed anonymous visits to Analytics and Integrations are redirected to the reviewer login route.
+- Successful reviewer login and authenticated Analytics / Knowledge Retrieval end-to-end checks remain **NOT VERIFIED** because the TinyFish secure profile setup handoff did not complete.
+- Reviewer secret parity between Vercel and Render remains **NOT INDEPENDENTLY VERIFIED**. Secret values were not read or disclosed.
+- No credentials, OTPs, or private reviewer tokens were submitted through this audit.
+- No penetration test, load test, or concurrency certification is claimed.
 
-- [ ] Confirm the Vercel production deployment for main commit `bd59ae1f73bf3511341a098f33362351bae1e088` reaches READY and the production alias points to it.
-- [ ] Confirm Render deploys the same merged main commit and `/health` returns healthy.
-- [ ] Run post-deploy read-only smoke checks for public API routes and the public frontend.
-- [ ] With an authorized reviewer session, verify Analytics incidents and Integrations Knowledge Retrieval in the browser. Do not share credentials in chat.
-- [ ] Privately confirm that the reviewer secret is configured consistently in Vercel and Render; do not expose its value.
-- [ ] Capture genuine UI screenshots for the recruiter evidence checklist. Do not fabricate screenshots or claim unavailable authenticated screens are verified.
+## Release work completed
+
+- PR #18 — recruiter demo guide and evidence checklist merged.
+- PR #19 — Analytics incident reads use the authenticated same-origin proxy; Knowledge Retrieval health uses a server-side authenticated proxy; merged.
+- PR #20 — OpenAPI endpoint inventory and release evidence documentation merged.
+- Vercel production deployment for PR #19 is READY and owns the production alias.
+- OpenAPI 3.1.0 definition reviewed: 30 paths, 39 operations, 13 reusable schemas.
+- README links to the case study, recruiter guide, OpenAPI reference, and release evidence.
+- Simulation-only execution and absence of live carrier/ERP integrations are documented.
+
+## Remaining release gates
+
+- [ ] Complete successful reviewer sign-in using a working secure browser profile or another approved private method.
+- [ ] Verify authenticated Analytics and Knowledge Retrieval UI with a real reviewer session.
+- [ ] Privately confirm required reviewer configuration exists in both Vercel and Render without exposing values.
+- [ ] Capture genuine screenshots of authenticated screens for the recruiter evidence checklist.
+- [ ] Re-run relevant checks after any resulting code or configuration changes.
 
 ## Scope and safety boundary
 
-Shipment and incident records remain simulated. Carrier/customer notifications and escalations remain simulation-only. There is no live carrier or ERP integration, no production SLA claim, and no completed penetration or load test. Do not enable live execution or use real customer data based on this portfolio release checklist alone.
+Shipment and incident records are simulated. Carrier/customer notifications and escalations remain simulation-only. There is no live carrier or ERP integration, no production SLA claim, and no completed penetration or load test. Do not enable live execution or use real customer data based on this portfolio release checklist alone.

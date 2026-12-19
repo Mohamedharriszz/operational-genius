@@ -2,46 +2,38 @@
 
 ## Scope
 
-This validation gate protects the reviewer-controlled incident, approval, audit,
-and simulated-execution boundaries. It runs in CI without production credentials
-or changes to production records.
+This CI gate protects reviewer-controlled incident, approval, audit, and simulated-execution boundaries. Tests use isolated mocks and do not use production credentials or modify production records.
 
 ## Required invariants
 
 - Reviewer-only incident and approval operations reject unauthenticated callers.
-- Incident status changes require a non-empty reviewer comment and create an
-  audit event identifying the reviewer and the previous/new status.
-- Approval decisions require a non-empty reviewer comment.
-- An approval decision changes the request state and records an audit event,
-  but never starts an execution.
+- Incident status changes require a non-empty comment and record reviewer attribution plus previous/new status in the audit trail.
+- Approval decisions require a non-empty reviewer comment and are persisted with reviewer attribution.
+- An approval decision never starts execution.
 - A decided approval cannot be decided again.
-- Execution is a separate endpoint and is eligible only for an approved request
-  whose requested action matches the execution type.
-- Execution remains simulation-only; it must not contact carriers, customers,
-  or other external operational systems.
+- Execution requires an approved request and an action compatible with the approved intent.
+- Execution requests are serialized by locking the approval and execution rows; duplicate successful execution is idempotently returned, and an in-progress execution is rejected.
+- Execution remains allow-listed and simulation-only; no carrier or customer is contacted.
 
-## CI coverage
+## Automated coverage
 
-`backend/tests/test_approval_decision_safety.py` exercises approval and
-rejection decisions, reviewer attribution, audit payloads, duplicate-decision
-conflicts, and the explicit no-execution response using isolated mocks.
+`backend/tests/test_approval_decision_safety.py` covers approval/rejection decisions, audit payloads, reviewer attribution, duplicate decisions, and missing approvals.
 
-The full backend suite is run by
-`.github/workflows/backend-integration-tests.yml`:
+`backend/tests/test_execution_safety.py` covers unapproved requests, mismatched actions, intent matching, already-succeeded idempotency, and in-progress duplicate prevention.
+
+`backend/tests/test_incident_audit_safety.py` covers incident status audit creation, required comments, and duplicate status rejection.
+
+Run the complete backend suite from the repository root:
 
 ```bash
-cd backend
-PYTHONPATH=. python -m unittest discover -s tests -v
+python -m compileall -q backend/app backend/tests scripts
+PYTHONPATH=backend python -m unittest discover -s backend/tests -v
 ```
 
 ## Production verification boundary
 
-Read-only production checks may verify that the login page is reachable, the
-unauthenticated session is false, protected APIs reject unauthenticated
-requests, and the API health endpoint is healthy.
+Read-only production checks may verify reachability, public health, unauthenticated session state, and protected API rejection. The credential owner privately verifies successful sign-in and authenticated screens. Never put reviewer credentials in chat, screenshots, test fixtures, or repository files. Do not approve or execute a production record just to demonstrate the workflow.
 
-A credential owner must privately verify successful reviewer sign-in and the
-authenticated incident/approval screens. Never put reviewer credentials in
-chat, screenshots, test fixtures, or repository files. Do not approve or execute
-a production record merely to demonstrate the workflow. Any live execution
-verification must remain within the explicitly documented simulation boundary.
+## Known limitations
+
+These tests do not replace real PostgreSQL concurrency/load testing, penetration testing, backup/restore validation, or a full browser-based authenticated workflow test. The production demo data is simulated, and execution adapters do not send real-world messages.

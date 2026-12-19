@@ -182,8 +182,10 @@ def shipment_detail(
 @router.post("/ingest")
 async def ingest_csv(
     file: UploadFile = File(...),
+    reviewer_token: str | None = Header(default=None, alias="X-Demo-Reviewer-Token"),
     db: Session = Depends(get_db)
 ):
+    verify_shipment_reviewer(reviewer_token)
     if not file.filename or not file.filename.lower().endswith(".csv"):
         raise HTTPException(status_code=400, detail="Please upload a CSV file.")
 

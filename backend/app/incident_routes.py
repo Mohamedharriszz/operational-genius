@@ -52,7 +52,11 @@ def serialize_incident(row: Incident):
 
 
 @router.get("")
-def get_incidents(db: Session = Depends(get_db)):
+def get_incidents(
+    reviewer_token: str | None = Header(default=None, alias="X-Demo-Reviewer-Token"),
+    db: Session = Depends(get_db)
+):
+    verify_incident_reviewer(reviewer_token)
     rows = db.query(Incident).order_by(Incident.created_at.desc()).limit(500).all()
     return {
         "environment": "DEMO_DATABASE",
@@ -63,7 +67,12 @@ def get_incidents(db: Session = Depends(get_db)):
 
 
 @router.post("", status_code=201)
-def create_incident(payload: IncidentCreate, db: Session = Depends(get_db)):
+def create_incident(
+    payload: IncidentCreate,
+    reviewer_token: str | None = Header(default=None, alias="X-Demo-Reviewer-Token"),
+    db: Session = Depends(get_db)
+):
+    reviewer_id = verify_incident_reviewer(reviewer_token)
     if payload.shipment_id:
         shipment = db.query(Shipment).filter(
             Shipment.external_id == payload.shipment_id
@@ -79,7 +88,7 @@ def create_incident(payload: IncidentCreate, db: Session = Depends(get_db)):
         status="new",
         shipment_id=payload.shipment_id,
         source="manual",
-        created_by="operations_user"
+        created_by=reviewer_id
     )
     db.add(incident)
     db.flush()
@@ -88,7 +97,7 @@ def create_incident(payload: IncidentCreate, db: Session = Depends(get_db)):
         event_type="incident_created",
         entity_type="incident",
         entity_id=incident.incident_key,
-        actor_id="operations_user",
+        actor_id=reviewer_id,
         details=json.dumps({
             "shipment_id": incident.shipment_id,
             "severity": incident.severity,

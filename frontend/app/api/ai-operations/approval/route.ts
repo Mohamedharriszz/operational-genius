@@ -9,7 +9,8 @@ export async function POST(request: NextRequest) {
   const authFailure = requireReviewerSession(request);
   if (authFailure) return authFailure;
   const base = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
-  if (!base) return NextResponse.json({ error: "Backend URL is not configured." }, { status: 503 });
+  const reviewerToken = process.env.DEMO_REVIEWER_TOKEN;
+  if (!base || !reviewerToken) return NextResponse.json({ error: "Reviewer service is not configured on the server." }, { status: 503 });
   try {
     const body = await request.json();
     const controller = new AbortController();
@@ -17,7 +18,10 @@ export async function POST(request: NextRequest) {
     try {
       const response = await fetch(`${base}/api/v1/approvals/requests`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-Demo-Reviewer-Token": reviewerToken
+        },
         body: JSON.stringify(body),
         cache: "no-store",
         signal: controller.signal

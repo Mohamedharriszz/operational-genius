@@ -12,7 +12,6 @@ const protectedRoutes = [
   ["frontend/app/api/incidents/[incidentKey]/status/route.ts", "PATCH", true],
   ["frontend/app/api/shipments/[shipmentId]/route.ts", "GET", false]
 ];
-
 const failures = [];
 for (const [path, method, requiresOrigin] of protectedRoutes) {
   const source = readFileSync(resolve(root, "..", path), "utf8");
@@ -20,24 +19,26 @@ for (const [path, method, requiresOrigin] of protectedRoutes) {
   if (!source.includes(`export async function ${method}(`)) failures.push(`${path}: expected ${method} handler not found`);
   if (requiresOrigin && !source.includes("hasSameOrigin")) failures.push(`${path}: missing same-origin protection`);
 }
-
 const auth = readFileSync(resolve(root, "lib/reviewer-auth.ts"), "utf8");
-for (const marker of ["httpOnly: true", 'sameSite: "strict"', "secure: process.env.NODE_ENV === \"production\"", "createHmac", "timingSafeEqual"]) {
+for (const marker of ["httpOnly: true", 'sameSite: "strict"', 'secure: process.env.NODE_ENV === "production"', "createHmac", "timingSafeEqual"]) {
   if (!auth.includes(marker)) failures.push(`reviewer-auth.ts: missing ${marker}`);
 }
 const login = readFileSync(resolve(root, "app/api/auth/login/route.ts"), "utf8");
-for (const marker of ["hasSameOrigin", "verifyLoginCredential", "REVIEWER_COOKIE", "reviewerCookieOptions"]) {
+for (const marker of ["hasSameOrigin", "verifyLoginCredential", "REVIEWER_COOKIE", "reviewerCookieOptions", "loginRateLimit", "recordFailedLogin", "clearLoginFailures", "Retry-After"]) {
   if (!login.includes(marker)) failures.push(`login route: missing ${marker}`);
+}
+const limiter = readFileSync(resolve(root, "lib/login-rate-limit.ts"), "utf8");
+for (const marker of ["MAX_FAILURES = 5", "WINDOW_MS = 15 * 60 * 1000", "BLOCK_MS = 15 * 60 * 1000", "MAX_ENTRIES = 10_000"]) {
+  if (!limiter.includes(marker)) failures.push(`login-rate-limit.ts: missing ${marker}`);
 }
 const logout = readFileSync(resolve(root, "app/api/auth/logout/route.ts"), "utf8");
 if (!logout.includes("hasSameOrigin")) failures.push("logout route: missing same-origin protection");
 const guard = readFileSync(resolve(root, "app/reviewer-auth-guard.tsx"), "utf8");
 if (!guard.includes("setReady(false)")) failures.push("reviewer route guard: missing protected-navigation reset");
-
 if (failures.length) {
   console.error("Reviewer route protection audit FAILED:");
   for (const failure of failures) console.error(`- ${failure}`);
   process.exitCode = 1;
 } else {
-  console.log(`Reviewer route protection audit passed: ${protectedRoutes.length} protected routes, cookie controls, login/logout origin checks and navigation guard.`);
+  console.log(`Reviewer route protection audit passed: ${protectedRoutes.length} protected routes, cookie controls, login/logout origin checks, login throttling and navigation guard.`);
 }

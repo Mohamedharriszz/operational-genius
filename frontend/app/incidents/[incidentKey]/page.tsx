@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useParams } from "react";
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 
 import { AlertTriangle, Activity, ArrowLeft, Clock3, ShieldCheck, Truck } from "lucide-react";
 

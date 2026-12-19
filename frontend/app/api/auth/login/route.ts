@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createReviewerSession, hasSameOrigin, reviewerCookieOptions, verifyLoginCredential, REVIEWER_COOKIE } from "@/lib/reviewer-auth";
-import { clearLoginFailures, loginRateLimit, recordFailedLogin } from "@/lib/login-rate-limit";
+import { clearLoginFailures, loginRateLimit } from "@/lib/login-rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -24,11 +24,6 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   const credential = typeof body?.credential === "string" && body.credential.length <= 1024 ? body.credential : "";
   if (!verifyLoginCredential(credential)) {
-    try {
-      await recordFailedLogin(request, token);
-    } catch {
-      return NextResponse.json({ error: "Could not record the failed attempt. Login protection is unavailable." }, { status: 503, headers: { "Cache-Control": "no-store" } });
-    }
     return NextResponse.json({ error: "The reviewer credential is incorrect." }, { status: 401, headers: { "Cache-Control": "no-store" } });
   }
   try {

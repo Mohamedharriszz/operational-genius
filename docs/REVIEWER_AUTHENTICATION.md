@@ -20,7 +20,7 @@ The frontend server must have DEMO_REVIEWER_TOKEN configured as a server-only en
 
 The login route uses a shared PostgreSQL-backed limiter on the Render backend:
 
-- Five failed attempts from the same client key within a 15-minute window trigger a 15-minute cooldown.
+- Each login request atomically reserves one attempt in PostgreSQL before credential verification. Five attempts are allowed within the 15-minute window; a failed fifth attempt blocks subsequent requests for 15 minutes. A successful login clears the counter.
 - The Vercel server derives a keyed HMAC of the edge-provided client IP before sending it to Render. The raw IP is not stored in the rate-limit table.
 - Rate-limit records are pruned after 24 hours.
 - Rate-limit operations require the server-to-server reviewer token and are not exposed as unauthenticated backend endpoints.

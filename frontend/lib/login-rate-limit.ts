@@ -8,7 +8,7 @@ function clientKey(request: NextRequest, token: string) {
   return createHmac("sha256", token).update("operational-genius:reviewer-login-ip:" + ip).digest("hex");
 }
 
-async function requestLimiter(action: "check" | "failure" | "clear", request: NextRequest, token: string) {
+async function requestLimiter(action: "attempt" | "clear", request: NextRequest, token: string) {
   const base = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
   if (!base || !token) throw new Error("Reviewer login protection is not configured.");
   const response = await fetch(base + "/api/v1/auth/rate-limit/" + action, {
@@ -27,11 +27,8 @@ async function requestLimiter(action: "check" | "failure" | "clear", request: Ne
 }
 
 export async function loginRateLimit(request: NextRequest, token: string): Promise<RateLimitResult> {
-  const data = await requestLimiter("check", request, token);
+  const data = await requestLimiter("attempt", request, token);
   return { limited: data.limited === true, retryAfter: Math.max(0, Number(data.retry_after_seconds) || 0) };
-}
-export async function recordFailedLogin(request: NextRequest, token: string) {
-  return requestLimiter("failure", request, token);
 }
 export async function clearLoginFailures(request: NextRequest, token: string) {
   return requestLimiter("clear", request, token);

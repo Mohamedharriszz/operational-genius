@@ -47,7 +47,7 @@ const approvalProxy = readFileSync(resolve(root, "app/api/ai-operations/approval
 if (!approvalProxy.includes("X-Demo-Reviewer-Token")) failures.push("approval proxy: missing backend reviewer token forwarding");
 
 const login = readFileSync(resolve(root, "app/api/auth/login/route.ts"), "utf8");
-for (const marker of ["hasSameOrigin", "verifyLoginCredential", "REVIEWER_COOKIE", "reviewerCookieOptions", "loginRateLimit", "recordFailedLogin", "clearLoginFailures", "Retry-After"]) {
+for (const marker of ["hasSameOrigin", "verifyLoginCredential", "REVIEWER_COOKIE", "reviewerCookieOptions", "loginRateLimit", "clearLoginFailures", "Retry-After"]) {
   if (!login.includes(marker)) failures.push(`login route: missing ${marker}`);
 }
 const limiter = readFileSync(resolve(root, "lib/login-rate-limit.ts"), "utf8");

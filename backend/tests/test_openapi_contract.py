@@ -45,8 +45,7 @@ class OpenAPIContractTests(unittest.TestCase):
             ("/api/v1/multi-agent/investigate", "post"),
             ("/api/v1/agents/investigate", "post"),
             ("/api/v1/integrations/webhooks/events", "get"),
-            ("/api/v1/auth/rate-limit/check", "post"),
-            ("/api/v1/auth/rate-limit/failure", "post"),
+            ("/api/v1/auth/rate-limit/attempt", "post"),
             ("/api/v1/auth/rate-limit/clear", "post"),
         }
         actual = set()

@@ -90,6 +90,15 @@ class Incident(Base):
     )
 
 
+class LoginAttempt(Base):
+    __tablename__ = "reviewer_login_attempts"
+    client_key = Column(String(64), primary_key=True)
+    failure_count = Column(Integer, nullable=False, default=0)
+    window_started_at = Column(Integer, nullable=False, index=True)
+    blocked_until = Column(Integer, nullable=True)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
 class ApiRequestMetric(Base):
     __tablename__ = "api_request_metrics"
 

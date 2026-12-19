@@ -94,7 +94,7 @@ def create_approval_request(
 
         write_audit(
             db, "approval_requested", "approval",
-            approval.id, "operations_agent",
+            approval.id, reviewer_id,
             {
                 "shipment_id": payload.shipment_id,
                 "requested_action": payload.requested_action

@@ -34,8 +34,8 @@ def _get_or_create(db: Session, client_key: str, now: int):
     row = LoginAttempt(client_key=client_key, failure_count=0, window_started_at=now, blocked_until=None)
     db.add(row)
     try:
-        db.commit()
-        db.refresh(row)
+        # Keep the transaction and row lock until the failure increment commits.
+        db.flush()
         return row
     except IntegrityError:
         db.rollback()

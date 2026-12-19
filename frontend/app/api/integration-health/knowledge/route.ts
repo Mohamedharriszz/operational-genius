@@ -7,7 +7,7 @@ export async function GET(request: NextRequest) {
   const authFailure = requireReviewerSession(request);
   if (authFailure) return authFailure;
 
-  const base = process.env.NEXT_PUBLIC_API_URL?.replace(/\\/+$/, "");
+  const base = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
   const token = process.env.DEMO_REVIEWER_TOKEN;
   if (!base || !token) {
     return NextResponse.json(

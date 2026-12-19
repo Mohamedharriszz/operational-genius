@@ -84,7 +84,7 @@ export default function ShipmentsPage() {
           <Link className="nav-item" href="/integrations">Integrations</Link>
           <Link className="nav-item" href="/analytics">Analytics</Link>
         </nav>
-        <div className="sidebar-bottom"><span className="online-dot"/> Database-backed view<span>v0.2.0</span></div>
+        <div className="sidebar-bottom"><span className="online-dot"/> Database-backed view<span>DEMO BUILD</span></div>
       </aside>
       <section className="main-area">
         <header className="topbar">
@@ -116,7 +116,7 @@ export default function ShipmentsPage() {
             </table></div>
             <div className="recommendation-foot"><Map size={15}/> Read-only shipment register · No operational action executed</div>
           </article>
-          <footer>OPERATIONAL GENIUS · Stage 12.7 · Shipment intelligence · Imported demo records</footer>
+          <footer>OPERATIONAL GENIUS · DEMO ENVIRONMENT · Shipment intelligence · Simulated records</footer>
           <p style={{color:"#718199",fontSize:"10px",marginTop:"8px"}}>Data source: {summary?.data_source || "Checking backend"}</p>
         </div>
       </section>

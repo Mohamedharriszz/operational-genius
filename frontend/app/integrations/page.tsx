@@ -77,7 +77,7 @@ export default function IntegrationsPage() {
 
   const healthy = checks.filter(x => isHealthy(x.status)).length;
   return (
-    <main className="app-shell">
+    <main className="app-shell integrations-page">
       <aside className="sidebar">
         <div className="brand"><div className="brand-icon"><Zap size={22}/></div><div><strong>OPERATIONAL</strong><span>GENIUS</span></div></div>
         <div className="workspace"><span className="workspace-dot"/> DEMO LOGISTICS CO.</div>
@@ -109,14 +109,14 @@ export default function IntegrationsPage() {
           </section>
           <article className="panel">
             <div className="panel-heading"><div><h2>Integration health checks</h2><p>Backend components are checked through Render; weather uses a cached server-side Vercel proxy.</p></div><button className="text-button" onClick={refresh} disabled={loading}><RefreshCw size={14} style={{verticalAlign:"middle",marginRight:5}}/>{loading ? "Checking..." : "Run checks"}</button></div>
-            {error && <p role="alert" style={{color:"#ffaaaa"}}>{error}</p>}
+            {error && <p role="alert" className="app-error">{error}</p>}
             <div className="integration-list">
               {checks.map((item) => <div className="integration-row" key={item.name}>
                 <div className="integration-icon">{item.name.includes("Weather") ? <Cloud size={19}/> : item.name.includes("Routing") ? <Route size={19}/> : item.name.includes("database") ? <Database size={19}/> : item.name.includes("agent") ? <Bot size={19}/> : item.name.includes("Knowledge") ? <BookOpen size={19}/> : <Activity size={19}/>}</div>
                 <div className="integration-copy"><strong>{item.name}</strong><p>{item.detail}</p></div>
                 <span className={"integration-status " + (isHealthy(item.status) ? "ok" : "bad")}>{item.status === "checking" ? "Checking" : label(item.status)}</span>
               </div>)}
-              {checks.length===0 && <p style={{color:"#8996aa"}}>Waiting for health-check results…</p>}
+              {checks.length===0 && <p className="app-muted-note">Waiting for health-check results…</p>}
             </div>
             <div className="recommendation-foot"><CheckCircle2 size={15}/> Read-only diagnostics · No operational action executed</div>
           </article>

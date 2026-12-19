@@ -2,6 +2,10 @@
 
 **AI-assisted logistics operations workspace with a human approval gate.**
 
+- **Live demo:** https://operational-genius.vercel.app/
+- **Source:** https://github.com/Mohamedharriszz/operational-genius
+- **Portfolio case study:** [Engineering decisions, architecture, challenges, and limitations](docs/PORTFOLIO_CASE_STUDY.md)
+
 Operational Genius demonstrates shipment visibility, incident context, policy retrieval, coordinated specialist agents, human approvals, simulation-only execution, and operational observability.
 
 > **Demo transparency:** shipment and incident records are simulated. Carrier notifications and escalations are simulation-only. The project is not connected to a real carrier or ERP and does not claim a production SLA.

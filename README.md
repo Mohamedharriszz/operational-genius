@@ -31,7 +31,7 @@ FastAPI service
   +-- Open-Meteo / OSRM public APIs
 ```
 
-See [Architecture](docs/ARCHITECTURE.md), [Security model](docs/SECURITY_MODEL.md), and [API and data notes](docs/API_AND_DATA.md).
+See the [portfolio case study](docs/PORTFOLIO_CASE_STUDY.md), [Architecture](docs/ARCHITECTURE.md), [Security model](docs/SECURITY_MODEL.md), [operations workflow validation](docs/OPERATIONS_WORKFLOW_VALIDATION.md), and [API and data notes](docs/API_AND_DATA.md).
 
 ## Run locally
 

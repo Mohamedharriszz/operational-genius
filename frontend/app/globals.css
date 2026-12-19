@@ -374,3 +374,248 @@ footer span { color: #34445b; padding: 0 5px; }
   .analytics-bar-label { font-size: 10px; }
   .analytics-bar-track { height: 8px; }
 }
+
+
+/* Stage 19 — shared enterprise application shell.
+   The overview uses its own .og-* design layer; these tokens unify every
+   operational sub-page without changing page data or API behavior. */
+:root {
+  --bg: #f5f7fb;
+  --panel: #ffffff;
+  --panel2: #f8fafc;
+  --border: #e5eaf1;
+  --muted: #68778d;
+  --text: #172338;
+  --blue: #3268d8;
+  --green: #16845b;
+  --og-sidebar: #101b2d;
+  --og-shadow: 0 8px 28px rgba(18, 34, 58, .055);
+}
+html { background: var(--bg); }
+body { background: var(--bg); color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+button, input, select, textarea { font: inherit; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid rgba(50,104,216,.35); outline-offset: 2px; }
+.app-shell { min-height: 100vh; background: var(--bg); color: var(--text); }
+.sidebar { background: var(--og-sidebar); border-right: 1px solid #243148; color: #e8eef8; box-shadow: 8px 0 30px rgba(17,29,48,.04); }
+.brand { padding-bottom: 22px; }
+.brand-icon { border-radius: 12px; box-shadow: 0 6px 18px rgba(52,111,220,.2); }
+.brand strong, .brand span { color: #f2f6fd; }
+.workspace { background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.08); border-radius: 11px; color: #dbe5f3; }
+.nav-label { color: #8291a8; letter-spacing: .12em; font-size: 10px; font-weight: 750; }
+.nav-item { min-height: 40px; border-radius: 9px; color: #aebbd0; transition: background .16s ease, color .16s ease; }
+.nav-item:hover { background: rgba(255,255,255,.075); color: #fff; }
+.nav-item.active { background: #213754; color: #fff; box-shadow: inset 2px 0 #6ca6ff; }
+.sidebar-bottom { border-top: 1px solid rgba(255,255,255,.1); color: #9eacc1; }
+.main-area { min-width: 0; background: var(--bg); }
+.topbar { min-height: 66px; background: rgba(255,255,255,.94); border-bottom: 1px solid var(--border); color: #34445c; box-shadow: 0 2px 10px rgba(22,38,60,.025); backdrop-filter: blur(12px); }
+.breadcrumb { color: #718097; }
+.breadcrumb strong, .breadcrumb b { color: #26364d; }
+.demo-label { background: #fff7e8; border: 1px solid #f3dfb8; color: #95621a; border-radius: 999px; font-weight: 750; letter-spacing: .06em; }
+.content { max-width: 1600px; padding: 30px clamp(18px, 3vw, 42px) 42px; }
+.welcome h1 { color: #172338; letter-spacing: -.035em; }
+.welcome p, .panel-heading p, .metric-change, .date-box { color: #718097; }
+.eyebrow { color: #3268d8; font-weight: 800; letter-spacing: .13em; }
+.metric-grid { gap: 14px; }
+.metric-card, .panel, .incident-card, .analytics-card, .integration-card {
+  background: #fff; border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: var(--og-shadow); color: #26364d;
+}
+.metric-card { padding: 19px 20px; transition: transform .16s ease, box-shadow .16s ease; }
+.metric-card:hover, .panel:hover { box-shadow: 0 12px 32px rgba(18,34,58,.08); }
+.metric-top, .panel-heading { color: #66768d; }
+.metric-value, .metric-card strong, .panel h2, .panel h3 { color: #1b2b42; }
+.panel { padding: 20px; }
+.panel-heading { border-bottom-color: #edf1f6; }
+.panel-heading h2 { font-size: 16px; letter-spacing: -.015em; }
+table { color: #35445a; border-collapse: separate; border-spacing: 0; }
+thead th { background: #f7f9fc; color: #78869a; font-size: 10px; letter-spacing: .09em; font-weight: 800; }
+tbody td { border-top: 1px solid #edf1f6; }
+tbody tr:hover td { background: #f8faff; }
+input, select, textarea { color: #26364d; background: #fff; border: 1px solid #dce3ed; border-radius: 9px; }
+input::placeholder, textarea::placeholder { color: #9aa6b6; }
+button:not(.nav-item) { transition: transform .14s ease, box-shadow .14s ease, background .14s ease; }
+button:disabled { cursor: not-allowed; opacity: .55; }
+.text-button, .primary-button, .action-button, .refresh-button { border-radius: 9px; font-weight: 700; }
+.primary-button, .action-button.primary { background: #3268d8; color: #fff; border: 1px solid #3268d8; box-shadow: 0 4px 10px rgba(50,104,216,.15); }
+.primary-button:hover, .action-button.primary:hover { background: #2458c4; }
+.text-button { color: #40536e; background: #fff; border: 1px solid #dce3ed; }
+.severity, .status-pill, .status-badge { border-radius: 999px; font-weight: 750; }
+.analytics-notice { border-radius: 10px; }
+@media (max-width: 900px) {
+  .sidebar { width: 218px; min-width: 218px; padding-left: 12px; padding-right: 12px; }
+  .content { padding: 24px 18px 34px; }
+  .metric-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 680px) {
+  .app-shell { display: block; }
+  .sidebar { width: 100%; min-width: 0; min-height: auto; padding: 12px 14px; }
+  .brand { padding: 0 4px 12px; }
+  .workspace, .sidebar-bottom { display: none; }
+  .sidebar nav { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 3px; }
+  .nav-label { display: none; }
+  .nav-item { flex: 0 0 auto; white-space: nowrap; padding: 9px 11px; }
+  .main-area { width: 100%; }
+  .topbar { min-height: 56px; padding: 0 14px; }
+  .content { padding: 20px 14px 30px; }
+  .welcome h1 { font-size: clamp(24px, 7vw, 32px); }
+  .metric-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+  .metric-card { padding: 14px; }
+  .panel { padding: 15px; overflow-x: auto; }
+  table { min-width: 560px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+
+/* Stage 20 — Agent Studio adopts the same light enterprise workspace. */
+.agent-studio-page .panel { border-radius: 15px; }
+.agent-studio-page .panel-heading { align-items: flex-start; gap: 14px; }
+.agent-studio-page .panel-heading p { max-width: 760px; line-height: 1.6; }
+.agent-studio-page .panel [style*="background:#131e30"],
+.agent-studio-page .panel [style*="background: #131e30"] {
+  background: #f7f9fc !important;
+  border-color: #e3e9f1 !important;
+  color: #26364d !important;
+}
+.agent-studio-page .panel [style*="color:#edf3fc"],
+.agent-studio-page .panel [style*="color: #edf3fc"],
+.agent-studio-page .panel [style*="color:#aab8cb"],
+.agent-studio-page .panel [style*="color: #aab8cb"],
+.agent-studio-page .panel [style*="color:#c5d2e4"],
+.agent-studio-page .panel [style*="color: #c5d2e4"],
+.agent-studio-page .panel [style*="color:#9eacc0"],
+.agent-studio-page .panel [style*="color: #9eacc0"],
+.agent-studio-page .panel [style*="color:#8292a8"],
+.agent-studio-page .panel [style*="color: #8292a8"] { color: #64748b !important; }
+.agent-studio-page .panel [style*="background:#0b1321"],
+.agent-studio-page .panel [style*="background: #0b1321"],
+.agent-studio-page .panel [style*="background:#0b1422"],
+.agent-studio-page .panel [style*="background: #0b1422"] {
+  background: #f4f7fb !important;
+  color: #26364d !important;
+  border: 1px solid #e2e8f0;
+}
+.agent-studio-page .panel input,
+.agent-studio-page .panel select { min-height: 43px; padding: 10px 12px !important; border-radius: 9px !important; }
+.agent-studio-page .panel input:focus,
+.agent-studio-page .panel select:focus { border-color: #7da5ed !important; box-shadow: 0 0 0 3px rgba(50,104,216,.1); outline: none; }
+.agent-studio-page .panel button.text-button { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 9px !important; }
+.agent-studio-page .panel button.text-button:not(:disabled) { box-shadow: 0 4px 12px rgba(50,104,216,.13); }
+.agent-studio-page .panel button.text-button:disabled { box-shadow: none; }
+.agent-studio-page .panel [style*="borderTop:1px solid #26374d"],
+.agent-studio-page .panel [style*="border-top:1px solid #26374d"] { border-top-color: #e8edf4 !important; }
+.agent-studio-page .panel details summary { color: #3268d8; cursor: pointer; font-weight: 700; }
+.agent-studio-page .panel pre { overflow-wrap: anywhere; border-radius: 10px !important; }
+.agent-studio-page .panel [style*="fontSize:10"],
+.agent-studio-page .panel [style*="font-size:10"] { letter-spacing: .015em; }
+.agent-studio-page .panel .metric-card { box-shadow: none; }
+.agent-studio-page footer { color: #8290a3; border-top: 1px solid #e5eaf1; padding-top: 18px; margin-top: 22px; font-size: 10px; }
+@media (max-width: 680px) {
+  .agent-studio-page .panel-heading { flex-direction: column; }
+  .agent-studio-page .panel-heading > .demo-label,
+  .agent-studio-page .panel-heading > .live-tag { align-self: flex-start; }
+  .agent-studio-page .panel { margin-bottom: 12px !important; }
+  .agent-studio-page .panel [style*="grid-template-columns:repeat(auto-fit"] { grid-template-columns: 1fr !important; }
+}
+
+
+/* Stage 21 — finish the light enterprise treatment on operational workspaces. */
+.ai-operations-page .panel [style*="#131e30"],
+.ai-operations-page .panel [style*="#0b1422"] {
+  background: #f7f9fc !important;
+  border-color: #e2e8f0 !important;
+  color: #26364d !important;
+}
+.ai-operations-page .panel [style*="#edf3fc"],
+.ai-operations-page .panel [style*="#aab8cb"],
+.ai-operations-page .panel [style*="#dce5f1"],
+.ai-operations-page .panel [style*="#9aabc1"],
+.ai-operations-page .panel [style*="#b1bfd2"],
+.ai-operations-page .panel [style*="#b8c6d8"],
+.ai-operations-page .panel [style*="#d7ae75"],
+.ai-operations-page .panel [style*="#8494aa"] { color: #64748b !important; }
+.ai-operations-page .panel button[style*="#244a78"] {
+  background: #3268d8 !important;
+  color: #fff !important;
+  border: 1px solid #3268d8;
+  border-radius: 9px !important;
+  min-height: 42px;
+  font-weight: 700;
+}
+.ai-operations-page .panel pre,
+.ai-operations-page .panel [style*="whiteSpace:\"pre-wrap\""] {
+  background: #f4f7fb !important;
+  color: #40536e !important;
+  border: 1px solid #e2e8f0;
+  overflow-wrap: anywhere;
+}
+.ai-operations-page .panel input,
+.ai-operations-page .panel select,
+.ai-operations-page .panel textarea {
+  min-height: 42px;
+  padding: 10px 12px !important;
+  color: #26364d !important;
+  background: #fff !important;
+  border: 1px solid #dce3ed !important;
+  border-radius: 9px !important;
+}
+.approvals-page .panel [style*="#131e30"],
+.approvals-page .panel [style*="#101a2a"] {
+  background: #f7f9fc !important;
+  border-color: #e2e8f0 !important;
+  color: #26364d !important;
+}
+.approvals-page .panel [style*="#edf3fc"] { color: #40536e !important; }
+.approvals-page .panel select,
+.approvals-page .panel input,
+.approvals-page .panel textarea {
+  min-height: 42px;
+  padding: 10px 12px !important;
+  color: #26364d !important;
+  background: #fff !important;
+  border: 1px solid #dce3ed !important;
+  border-radius: 9px !important;
+}
+.approvals-page .panel button { border-radius: 9px; }
+@media (max-width: 680px) {
+  .ai-operations-page .panel, .approvals-page .panel { overflow-x: auto; }
+  .ai-operations-page .panel button, .approvals-page .panel button { min-height: 42px; }
+}
+
+
+/* Stage 22 — consistent inline feedback and navigation links across operational screens. */
+.app-error { color: #b5474b !important; background: #fff5f5; border: 1px solid #f3d5d6; border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.5; }
+.app-inline-link { color: #3268d8 !important; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.app-inline-link:hover { color: #204fae !important; }
+.app-muted-note { color: #718097 !important; font-size: 11px; }
+
+
+/* Stage 25 — reviewer authentication surface */
+.reviewer-auth-loading { min-height: 100vh; display: grid; place-items: center; margin: 0; color: #64748b; background: #f5f7fa; font: 600 13px Inter,system-ui,sans-serif; }
+.reviewer-login-shell { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 15% 10%,#e9f1fc 0,transparent 35%),#f4f6fa; color: #172840; font-family: Inter,ui-sans-serif,system-ui,sans-serif; }
+.reviewer-login-card { width: min(100%,430px); padding: 34px; border: 1px solid #e1e7ef; border-radius: 18px; background: #fff; box-shadow: 0 18px 55px rgba(24,45,75,.09); }
+.reviewer-login-brand { display: flex; align-items: center; gap: 11px; padding-bottom: 27px; border-bottom: 1px solid #edf0f4; }
+.reviewer-login-brand > span { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 11px; color: #fff; background: linear-gradient(145deg,#4388d8,#245a9e); }
+.reviewer-login-brand div { display: grid; gap: 4px; }
+.reviewer-login-brand strong { font-size: 11px; letter-spacing: 1px; }
+.reviewer-login-brand small { color: #6685ad; font-size: 9px; font-weight: 800; letter-spacing: 1.4px; }
+.reviewer-login-heading { padding: 28px 0 22px; }
+.reviewer-login-lock { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; color: #326db5; background: #edf4fd; }
+.reviewer-login-heading h1 { margin: 15px 0 7px; font-size: 25px; letter-spacing: -.6px; }
+.reviewer-login-heading p { margin: 0; color: #718096; font-size: 12px; line-height: 1.65; }
+.reviewer-login-card form { display: grid; gap: 10px; }
+.reviewer-login-card label { color: #35465d; font-size: 11px; font-weight: 700; }
+.reviewer-login-card input { width: 100%; box-sizing: border-box; min-height: 45px; padding: 0 13px; border: 1px solid #d9e1eb; border-radius: 8px; outline: none; color: #172840; background: #fff; font: 13px Inter,system-ui,sans-serif; }
+.reviewer-login-card input:focus { border-color: #4e89cf; box-shadow: 0 0 0 3px #eaf2fc; }
+.reviewer-login-card form button { min-height: 45px; display: flex; align-items: center; justify-content: center; gap: 9px; margin-top: 5px; border: 0; border-radius: 8px; color: white; background: #2f68b4; font-size: 12px; font-weight: 750; cursor: pointer; }
+.reviewer-login-card form button:disabled { opacity: .6; cursor: wait; }
+.reviewer-login-error { margin: 0; color: #b5474b; font-size: 11px; }
+.reviewer-login-note { display: flex; align-items: flex-start; gap: 7px; margin: 19px 0 0; color: #78869a; font-size: 10px; line-height: 1.55; }
+.reviewer-login-back { display: inline-block; margin-top: 22px; color: #4776b2; font-size: 11px; font-weight: 650; text-decoration: none; }
+.reviewer-signout { position: fixed; z-index: 90; top: 13px; right: 18px; display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 11px; border: 1px solid #dce3ec; border-radius: 7px; color: #4a5c73; background: rgba(255,255,255,.96); box-shadow: 0 2px 8px rgba(20,40,70,.06); font: 650 10px Inter,system-ui,sans-serif; cursor: pointer; }
+.reviewer-signout:hover { color: #245897; border-color: #abc4e4; }
+.reviewer-spin { animation: reviewer-spin 1s linear infinite; }
+@keyframes reviewer-spin { to { transform: rotate(360deg); } }
+@media (max-width: 520px) { .reviewer-login-card { padding: 25px 21px; } .reviewer-signout { top: auto; right: 12px; bottom: 12px; } }

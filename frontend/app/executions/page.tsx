@@ -48,17 +48,21 @@ export default function ExecutionsPage() {
   const attempts = rows.reduce((sum, row) => sum + row.attempt_count, 0);
 
   return (
-    <main className="app-shell">
+    <main className="app-shell executions-page">
       <aside className="sidebar">
         <div className="brand"><div className="brand-icon"><Activity size={22}/></div><div><strong>OPERATIONAL</strong><span>GENIUS</span></div></div>
         <div className="workspace"><span className="workspace-dot"/> DEMO LOGISTICS CO.</div>
         <div className="nav-label">WORKSPACE</div>
-        <nav>
+        <nav aria-label="Main navigation">
           <Link className="nav-item" href="/">Overview</Link>
           <Link className="nav-item" href="/shipments">Shipments</Link>
+          <Link className="nav-item" href="/incidents">Incidents</Link>
+          <Link className="nav-item" href="/ai-operations">AI Operations</Link>
+          <Link className="nav-item" href="/agent-studio">Agent Studio</Link>
           <Link className="nav-item" href="/approvals">Approvals</Link>
-          <Link className="nav-item active" href="/executions">Executions</Link>
-                  <Link className="nav-item" href="/ai-operations">AI Operations</Link>
+          <Link className="nav-item active" href="/executions" aria-current="page">Executions</Link>
+          <Link className="nav-item" href="/integrations">Integrations</Link>
+          <Link className="nav-item" href="/analytics">Analytics</Link>
         </nav>
         <div className="sidebar-bottom"><span className="online-dot"/> Reviewer-authenticated view<span>v0.4.0</span></div>
       </aside>
@@ -77,13 +81,13 @@ export default function ExecutionsPage() {
           </section>
           <article className="panel">
             <div className="panel-heading"><div><h2>Execution Register</h2><p>{rows.length} records · auto-refreshes every 30 seconds</p></div><button className="text-button" onClick={load}><RefreshCw size={14} style={{verticalAlign:"middle",marginRight:5}}/>Refresh</button></div>
-            {error && <p role="alert" style={{color:"#ff9c9c"}}>{error}</p>}
+            {error && <p role="alert" className="app-error">{error}</p>}
             <div className="table-wrap"><table>
               <thead><tr><th>EXECUTION</th><th>APPROVAL</th><th>SHIPMENT</th><th>ACTION</th><th>STATUS</th><th>ATTEMPTS</th><th>MODE</th><th>RESULT / ERROR</th></tr></thead>
               <tbody>
                 {rows.map(row=><tr key={row.execution_id}>
                   <td><strong>#{row.execution_id}</strong></td>
-                  <td><Link href="/approvals" style={{color:"#9bbcff"}}>#{row.approval_id}</Link></td>
+                  <td><Link href="/approvals" className="app-inline-link">#{row.approval_id}</Link></td>
                   <td>{row.shipment_id || "—"}</td>
                   <td>{pretty(row.action_type)}</td>
                   <td><span className={"severity "+(row.status==="succeeded"?"low":row.status==="failed"?"high":"medium")}>{pretty(row.status)}</span></td>

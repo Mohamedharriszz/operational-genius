@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Activity, AlertTriangle, Bot, CheckCircle2, Clock3, Database, LayoutDashboard, Package, RefreshCw, ShieldCheck, Truck, Zap, Cloud, BookOpen, Route } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { Activity, AlertTriangle, Bot, CheckCircle2, Clock3, Database, Package, RefreshCw, ShieldCheck, Zap, Cloud, BookOpen, Route } from "lucide-react";
 
 type Check = { name: string; status: string; detail: string; checkedAt?: string };
 type ApiData = Record<string, unknown>;
@@ -77,18 +78,21 @@ export default function IntegrationsPage() {
 
   const healthy = checks.filter(x => isHealthy(x.status)).length;
   return (
-    <main className="app-shell">
+    <main className="app-shell integrations-page">
       <aside className="sidebar">
         <div className="brand"><div className="brand-icon"><Zap size={22}/></div><div><strong>OPERATIONAL</strong><span>GENIUS</span></div></div>
         <div className="workspace"><span className="workspace-dot"/> DEMO LOGISTICS CO.</div>
         <div className="nav-label">WORKSPACE</div>
-        <nav>
-          <Link href="/" className="nav-item"><LayoutDashboard size={18}/> Overview</Link>
-          <Link href="/ai-operations" className="nav-item"><Activity size={18}/> AI Operations</Link>
-          <Link href="/incidents" className="nav-item"><AlertTriangle size={18}/> Incidents</Link>
-          <Link href="/approvals" className="nav-item"><ShieldCheck size={18}/> Approvals</Link>
-          <Link href="/shipments" className="nav-item"><Truck size={18}/> Shipments</Link>
-          <Link href="/executions" className="nav-item"><Activity size={18}/> Executions</Link>
+        <nav aria-label="Main navigation">
+          <Link className="nav-item" href="/">Overview</Link>
+          <Link className="nav-item" href="/shipments">Shipments</Link>
+          <Link className="nav-item" href="/incidents">Incidents</Link>
+          <Link className="nav-item" href="/ai-operations">AI Operations</Link>
+          <Link className="nav-item" href="/agent-studio">Agent Studio</Link>
+          <Link className="nav-item" href="/approvals">Approvals</Link>
+          <Link className="nav-item" href="/executions">Executions</Link>
+          <Link className="nav-item active" href="/integrations" aria-current="page">Integrations</Link>
+          <Link className="nav-item" href="/analytics">Analytics</Link>
         </nav>
         <div className="nav-label second-label">MANAGEMENT</div>
         <nav><Link href="/integrations" className="nav-item active"><Package size={18}/> Integrations</Link></nav>
@@ -109,14 +113,14 @@ export default function IntegrationsPage() {
           </section>
           <article className="panel">
             <div className="panel-heading"><div><h2>Integration health checks</h2><p>Backend components are checked through Render; weather uses a cached server-side Vercel proxy.</p></div><button className="text-button" onClick={refresh} disabled={loading}><RefreshCw size={14} style={{verticalAlign:"middle",marginRight:5}}/>{loading ? "Checking..." : "Run checks"}</button></div>
-            {error && <p role="alert" style={{color:"#ffaaaa"}}>{error}</p>}
+            {error && <p role="alert" className="app-error">{error}</p>}
             <div className="integration-list">
               {checks.map((item) => <div className="integration-row" key={item.name}>
                 <div className="integration-icon">{item.name.includes("Weather") ? <Cloud size={19}/> : item.name.includes("Routing") ? <Route size={19}/> : item.name.includes("database") ? <Database size={19}/> : item.name.includes("agent") ? <Bot size={19}/> : item.name.includes("Knowledge") ? <BookOpen size={19}/> : <Activity size={19}/>}</div>
                 <div className="integration-copy"><strong>{item.name}</strong><p>{item.detail}</p></div>
                 <span className={"integration-status " + (isHealthy(item.status) ? "ok" : "bad")}>{item.status === "checking" ? "Checking" : label(item.status)}</span>
               </div>)}
-              {checks.length===0 && <p style={{color:"#8996aa"}}>Waiting for health-check results…</p>}
+              {checks.length===0 && <p className="app-muted-note">Waiting for health-check results…</p>}
             </div>
             <div className="recommendation-foot"><CheckCircle2 size={15}/> Read-only diagnostics · No operational action executed</div>
           </article>

@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireReviewerSession } from "@/lib/reviewer-auth";
 
 export const dynamic = "force-dynamic";
 
 type RouteContext = { params: Promise<{ incidentKey: string }> };
 
-export async function GET(_request: NextRequest, context: RouteContext) {
+export async function GET(request: NextRequest, context: RouteContext) {
+  const authFailure = requireReviewerSession(request);
+  if (authFailure) return authFailure;
+
   const apiBase = process.env.NEXT_PUBLIC_API_URL;
   const reviewerToken = process.env.DEMO_REVIEWER_TOKEN;
   const { incidentKey } = await context.params;

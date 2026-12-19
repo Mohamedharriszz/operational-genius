@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { AlertTriangle, Activity, ArrowLeft, Clock3, LayoutDashboard, Package, ShieldCheck, Truck } from "lucide-react";
+
+import { AlertTriangle, Activity, ArrowLeft, Clock3, ShieldCheck, Truck } from "lucide-react";
 
 type Incident = {
   incident_key: string;
@@ -106,18 +107,21 @@ export default function IncidentDetailPage() {
   const incident = data?.incident;
 
   return (
-    <main className="app-shell">
+    <main className="app-shell incident-detail-page">
       <aside className="sidebar">
         <div className="brand"><div className="brand-icon"><AlertTriangle size={22}/></div><div><strong>OPERATIONAL</strong><span>GENIUS</span></div></div>
         <div className="workspace"><span className="workspace-dot"/> DEMO LOGISTICS CO.</div>
         <div className="nav-label">WORKSPACE</div>
-        <nav>
-          <Link className="nav-item" href="/"><LayoutDashboard size={18}/> Overview</Link>
-          <Link className="nav-item" href="/ai-operations"><Activity size={18}/> AI Operations</Link>
-          <Link className="nav-item active" href="/incidents"><AlertTriangle size={18}/> Incidents</Link>
-          <Link className="nav-item" href="/approvals"><ShieldCheck size={18}/> Approvals</Link>
-          <Link className="nav-item" href="/shipments"><Truck size={18}/> Shipments</Link>
-          <Link className="nav-item" href="/executions"><Package size={18}/> Executions</Link>
+        <nav aria-label="Main navigation">
+          <Link className="nav-item" href="/">Overview</Link>
+          <Link className="nav-item" href="/shipments">Shipments</Link>
+          <Link className="nav-item active" href="/incidents" aria-current="page">Incidents</Link>
+          <Link className="nav-item" href="/ai-operations">AI Operations</Link>
+          <Link className="nav-item" href="/agent-studio">Agent Studio</Link>
+          <Link className="nav-item" href="/approvals">Approvals</Link>
+          <Link className="nav-item" href="/executions">Executions</Link>
+          <Link className="nav-item" href="/integrations">Integrations</Link>
+          <Link className="nav-item" href="/analytics">Analytics</Link>
         </nav>
         <div className="sidebar-bottom"><span className="online-dot"/> Backend connected<span>v0.3.0</span></div>
       </aside>

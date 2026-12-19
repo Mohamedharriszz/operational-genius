@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+
 import {
   Activity, Bot, BookOpen, CheckCircle2, Clock3, FileSearch,
-  LayoutDashboard, RefreshCw, ShieldCheck, Upload, Workflow,
-  AlertTriangle, Search, Package
+  RefreshCw, ShieldCheck, Upload, Workflow,
+  AlertTriangle, Search
 } from "lucide-react";
 
 const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
@@ -65,6 +66,8 @@ export default function AgentStudioPage() {
   const [report, setReport] = useState<Investigation | null>(null);
   const [query, setQuery] = useState("");
   const [reviewerToken, setReviewerToken] = useState("");
+  const reviewerTokenRef = useRef(reviewerToken);
+  useEffect(() => { reviewerTokenRef.current = reviewerToken; }, [reviewerToken]);
   const [evidence, setEvidence] = useState<Evidence[]>([]);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState("");
@@ -77,7 +80,10 @@ export default function AgentStudioPage() {
     const requests = await Promise.allSettled([
       fetch(API + "/api/v1/agents/status", { cache: "no-store" }),
       fetch(API + "/api/v1/multi-agent/status", { cache: "no-store" }),
-      fetch(API + "/api/v1/knowledge/status", { cache: "no-store" }),
+      fetch(API + "/api/v1/knowledge/status", {
+        cache: "no-store",
+        headers: reviewerTokenRef.current.trim() ? { "X-Demo-Reviewer-Token": reviewerTokenRef.current.trim() } : {}
+      }),
       fetch(API + "/api/v1/shipments?limit=100", { cache: "no-store" })
     ]);
     const read = async (index: number) => {
@@ -104,11 +110,15 @@ export default function AgentStudioPage() {
 
   async function runWorkflow() {
     if (!shipmentId || busy) return;
+    if (!reviewerToken.trim()) {
+      setError("Enter the reviewer token before running the private shipment investigation.");
+      return;
+    }
     setBusy("workflow"); setError(""); setNotice(""); setReport(null);
     try {
       const response = await fetch(API + "/api/v1/multi-agent/investigate", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Demo-Reviewer-Token": reviewerToken.trim() },
         body: JSON.stringify({ shipment_id: shipmentId, concern })
       });
       const data = await response.json();
@@ -174,17 +184,21 @@ export default function AgentStudioPage() {
   const evidenceCount = Number(report?.policy_research?.evidence_count || 0);
 
   return (
-    <main className="app-shell">
+    <main className="app-shell agent-studio-page">
       <aside className="sidebar">
         <div className="brand"><div className="brand-icon"><Bot size={22}/></div><div><strong>OPERATIONAL</strong><span>GENIUS</span></div></div>
         <div className="workspace"><span className="workspace-dot"/> DEMO LOGISTICS CO.</div>
         <div className="nav-label">WORKSPACE</div>
-        <nav>
-          <Link className="nav-item" href="/"><LayoutDashboard size={17}/> Overview</Link>
-          <Link className="nav-item" href="/ai-operations"><Activity size={17}/> AI Operations</Link>
-          <Link className="nav-item active" href="/agent-studio"><Workflow size={17}/> Agent Studio</Link>
-          <Link className="nav-item" href="/approvals"><ShieldCheck size={17}/> Approvals</Link>
-          <Link className="nav-item" href="/shipments"><Package size={17}/> Shipments</Link>
+        <nav aria-label="Main navigation">
+          <Link className="nav-item" href="/">Overview</Link>
+          <Link className="nav-item" href="/shipments">Shipments</Link>
+          <Link className="nav-item" href="/incidents">Incidents</Link>
+          <Link className="nav-item" href="/ai-operations">AI Operations</Link>
+          <Link className="nav-item active" href="/agent-studio" aria-current="page">Agent Studio</Link>
+          <Link className="nav-item" href="/approvals">Approvals</Link>
+          <Link className="nav-item" href="/executions">Executions</Link>
+          <Link className="nav-item" href="/integrations">Integrations</Link>
+          <Link className="nav-item" href="/analytics">Analytics</Link>
         </nav>
         <div className="sidebar-bottom"><span className="online-dot"/> Human approval required</div>
       </aside>

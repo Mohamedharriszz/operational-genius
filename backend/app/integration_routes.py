@@ -2,11 +2,16 @@
 from datetime import datetime, timezone
 from pathlib import Path
 import json
+import os
+import re
+import secrets
 import threading
 import time
 
 import requests
-from fastapi import APIRouter, HTTPException, Request, Query
+from fastapi import APIRouter, HTTPException, Request, Query, Header
+
+from .approval_routes import verify_reviewer
 
 router = APIRouter(prefix="/api/v1/integrations", tags=["Integrations"])
 
@@ -186,9 +191,9 @@ def list_integrations():
             },
             {
                 "name": "Carrier Webhooks",
-                "type": "demo_webhook_receiver",
+                "type": "authenticated_demo_webhook_receiver",
                 "status": "demo",
-                "description": "Demonstration receiver; sender authentication is not yet implemented."
+                "description": "Demonstration receiver; requires a provider-specific shared token and stores bounded JSON events."
             }
         ],
         "checked_at": utc_now()
@@ -326,12 +331,45 @@ def get_route(
     }
 
 
+WEBHOOK_MAX_BYTES = 1024 * 1024
+
+
 @router.post("/webhooks/{provider}")
 async def receive_webhook(provider: str, request: Request):
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,50}", provider):
+        raise HTTPException(status_code=400, detail="Invalid webhook provider.")
+
+    provider_key = re.sub(r"[^A-Z0-9]", "_", provider.upper())
+    expected_token = os.getenv(f"WEBHOOK_SECRET_{provider_key}")
+    if not expected_token:
+        raise HTTPException(
+            status_code=503,
+            detail="Webhook authentication is not configured for this provider."
+        )
+
+    supplied_token = request.headers.get("X-Webhook-Token", "")
+    if not supplied_token or not secrets.compare_digest(supplied_token, expected_token):
+        raise HTTPException(status_code=401, detail="Invalid webhook credentials.")
+
+    if "application/json" not in request.headers.get("content-type", "").lower():
+        raise HTTPException(status_code=415, detail="Webhook content type must be application/json.")
+
+    content_length = request.headers.get("content-length")
+    if content_length:
+        try:
+            if int(content_length) > WEBHOOK_MAX_BYTES:
+                raise HTTPException(status_code=413, detail="Webhook payload exceeds the 1 MB limit.")
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid content length.")
+
+    body = await request.body()
+    if len(body) > WEBHOOK_MAX_BYTES:
+        raise HTTPException(status_code=413, detail="Webhook payload exceeds the 1 MB limit.")
+
     try:
-        payload = await request.json()
-    except Exception:
-        raise HTTPException(status_code=400, detail="Invalid JSON payload")
+        payload = json.loads(body)
+    except (ValueError, UnicodeDecodeError):
+        raise HTTPException(status_code=400, detail="Invalid JSON payload.")
 
     event = {
         "provider": provider,
@@ -341,9 +379,9 @@ async def receive_webhook(provider: str, request: Request):
 
     try:
         with WEBHOOK_FILE.open("a", encoding="utf-8") as file:
-            file.write(json.dumps(event, ensure_ascii=False) + "\n")
+            file.write(json.dumps(event, ensure_ascii=False) + chr(10))
     except OSError:
-        raise HTTPException(status_code=500, detail="Could not store webhook event")
+        raise HTTPException(status_code=500, detail="Could not store webhook event.")
 
     return {
         "message": "Webhook event received",
@@ -354,7 +392,10 @@ async def receive_webhook(provider: str, request: Request):
 
 
 @router.get("/webhooks/events")
-def get_webhook_events():
+def get_webhook_events(
+    reviewer_token: str | None = Header(default=None, alias="X-Demo-Reviewer-Token")
+):
+    verify_reviewer(reviewer_token)
     if not WEBHOOK_FILE.exists():
         return {"events": [], "count": 0}
 

@@ -56,17 +56,21 @@ export default function ShipmentDetailPage() {
 
   const s = data?.shipment;
   return (
-    <main className="app-shell">
+    <main className="app-shell shipment-detail-page">
       <aside className="sidebar">
         <div className="brand"><div className="brand-icon"><Package size={22}/></div><div><strong>OPERATIONAL</strong><span>GENIUS</span></div></div>
         <div className="workspace"><span className="workspace-dot"/> DEMO LOGISTICS CO.</div>
         <div className="nav-label">WORKSPACE</div>
-        <nav>
+        <nav aria-label="Main navigation">
           <Link className="nav-item" href="/">Overview</Link>
-          <Link className="nav-item active" href="/shipments"> <Truck size={18}/> Shipments</Link>
+          <Link className="nav-item active" href="/shipments" aria-current="page">Shipments</Link>
+          <Link className="nav-item" href="/incidents">Incidents</Link>
+          <Link className="nav-item" href="/ai-operations">AI Operations</Link>
+          <Link className="nav-item" href="/agent-studio">Agent Studio</Link>
           <Link className="nav-item" href="/approvals">Approvals</Link>
           <Link className="nav-item" href="/executions">Executions</Link>
-          <Link className="nav-item" href="/ai-operations">AI Operations</Link>
+          <Link className="nav-item" href="/integrations">Integrations</Link>
+          <Link className="nav-item" href="/analytics">Analytics</Link>
         </nav>
         <div className="sidebar-bottom"><span className="online-dot"/> Reviewer-authenticated view<span>v0.7.0</span></div>
       </aside>
@@ -77,7 +81,7 @@ export default function ShipmentDetailPage() {
             <div><div className="eyebrow"><span/> SHIPMENT INTELLIGENCE</div><h1>{s ? s.external_id : shipmentId}</h1><p>Shipment record, deterministic risk screening and governed workflow history.</p></div>
             <div style={{display:"flex",gap:12,alignItems:"center",flexWrap:"wrap"}}><div className="date-box"><Clock3 size={16}/> Updated {updated || "Loading"}</div><button className="text-button" onClick={() => void load()} disabled={loading}><RefreshCw size={14} className={loading ? "animate-spin" : ""}/>{loading ? "Refreshing…" : "Refresh"}</button></div>
           </section>
-          {error && <article className="panel"><p role="alert" style={{color:"#ff9c9c"}}>{error}</p><button className="text-button" onClick={() => void load()} disabled={loading}>Try again</button></article>}
+          {error && <article className="panel"><p role="alert" className="app-error">{error}</p><button className="text-button" onClick={() => void load()} disabled={loading}>Try again</button></article>}
           {s && data && <>
             <section className="metric-grid">
               <article className="metric-card"><div className="metric-top"><span>Current Status</span><Package size={18}/></div><div className="metric-value" style={{fontSize:22}}>{pretty(s.status)}</div><div className="metric-change">Database record</div></article>

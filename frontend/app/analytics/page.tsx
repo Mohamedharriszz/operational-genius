@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+
 import {
-  Activity, AlertTriangle, BarChart3, Bot, CheckCircle2, Clock3,
-  LayoutDashboard, Package, RefreshCw, ShieldCheck, Truck, Zap
+  Activity, AlertTriangle, BarChart3, CheckCircle2, Clock3,
+  Package, RefreshCw, Zap
 } from "lucide-react";
 
 type ShipmentSummary = {
@@ -121,18 +122,21 @@ export default function AnalyticsPage() {
   const aiEvents = Object.entries(snapshot.metrics?.ai_calls || {});
 
   return (
-    <main className="app-shell">
+    <main className="app-shell analytics-page">
       <aside className="sidebar">
         <div className="brand"><div className="brand-icon"><Zap size={22}/></div><div><strong>OPERATIONAL</strong><span>GENIUS</span></div></div>
         <div className="workspace"><span className="workspace-dot"/> DEMO LOGISTICS CO.</div>
         <div className="nav-label">WORKSPACE</div>
-        <nav>
-          <Link href="/" className="nav-item"><LayoutDashboard size={18}/> Overview</Link>
-          <Link href="/ai-operations" className="nav-item"><Bot size={18}/> AI Operations</Link>
-          <Link href="/incidents" className="nav-item"><AlertTriangle size={18}/> Incidents</Link>
-          <Link href="/approvals" className="nav-item"><ShieldCheck size={18}/> Approvals</Link>
-          <Link href="/shipments" className="nav-item"><Truck size={18}/> Shipments</Link>
-          <Link href="/executions" className="nav-item"><Activity size={18}/> Executions</Link>
+        <nav aria-label="Main navigation">
+          <Link className="nav-item" href="/">Overview</Link>
+          <Link className="nav-item" href="/shipments">Shipments</Link>
+          <Link className="nav-item" href="/incidents">Incidents</Link>
+          <Link className="nav-item" href="/ai-operations">AI Operations</Link>
+          <Link className="nav-item" href="/agent-studio">Agent Studio</Link>
+          <Link className="nav-item" href="/approvals">Approvals</Link>
+          <Link className="nav-item" href="/executions">Executions</Link>
+          <Link className="nav-item" href="/integrations">Integrations</Link>
+          <Link className="nav-item active" href="/analytics" aria-current="page">Analytics</Link>
         </nav>
         <div className="nav-label second-label">MANAGEMENT</div>
         <nav>

@@ -29,6 +29,8 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Install locked dependencies
         run: npm ci
+      - name: Audit reviewer route protection
+        run: node ../scripts/check_reviewer_route_protection.mjs
       - name: Run ESLint
         run: npm run lint
       - name: Build production frontend

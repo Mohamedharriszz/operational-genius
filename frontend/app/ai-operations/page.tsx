@@ -126,17 +126,21 @@ export default function AIOperationsPage() {
   const risk = report?.risk_assessment?.risk_level || "—";
 
   return (
-    <main className="app-shell">
+    <main className="app-shell ai-operations-page">
       <aside className="sidebar">
         <div className="brand"><div className="brand-icon"><Bot size={22}/></div><div><strong>OPERATIONAL</strong><span>GENIUS</span></div></div>
         <div className="workspace"><span className="workspace-dot"/> DEMO LOGISTICS CO.</div>
         <div className="nav-label">WORKSPACE</div>
-        <nav>
+        <nav aria-label="Main navigation">
           <Link className="nav-item" href="/">Overview</Link>
           <Link className="nav-item" href="/shipments">Shipments</Link>
+          <Link className="nav-item" href="/incidents">Incidents</Link>
+          <Link className="nav-item active" href="/ai-operations" aria-current="page">AI Operations</Link>
+          <Link className="nav-item" href="/agent-studio">Agent Studio</Link>
           <Link className="nav-item" href="/approvals">Approvals</Link>
           <Link className="nav-item" href="/executions">Executions</Link>
-          <Link className="nav-item active" href="/ai-operations">AI Operations</Link>
+          <Link className="nav-item" href="/integrations">Integrations</Link>
+          <Link className="nav-item" href="/analytics">Analytics</Link>
         </nav>
         <div className="sidebar-bottom"><span className="online-dot"/> LangGraph workflow<span>v0.5.0</span></div>
       </aside>

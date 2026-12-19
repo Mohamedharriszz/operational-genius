@@ -5,6 +5,7 @@
 - **Live demo:** https://operational-genius.vercel.app/
 - **Source:** https://github.com/Mohamedharriszz/operational-genius
 - **Portfolio case study:** [Engineering decisions, architecture, challenges, and limitations](docs/PORTFOLIO_CASE_STUDY.md)
+- **Recruiter demo guide:** [Three-minute walkthrough and evidence checklist](docs/RECRUITER_DEMO_GUIDE.md)
 
 Operational Genius demonstrates shipment visibility, incident context, policy retrieval, coordinated specialist agents, human approvals, simulation-only execution, and operational observability.
 
@@ -94,7 +95,7 @@ npm run lint
 npm run build
 ```
 
-GitHub Actions runs backend tests and frontend lint/build on relevant pull requests.
+GitHub Actions runs backend tests and frontend lint/build workflows on relevant pull requests.
 
 ## Configuration
 

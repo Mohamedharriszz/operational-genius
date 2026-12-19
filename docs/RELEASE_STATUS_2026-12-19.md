@@ -11,10 +11,10 @@
 
 ## Verified repository and deployment state
 
-- GitHub `main` includes documentation commit `ba12c6639eb6d0ebb6dae9c007311bdbabc002c9`.
+- GitHub `main` includes the Stage 35 release-evidence refresh merge commit `f94d0899eec5684f6d2efad09ef9fa1c9e856ada` (PR #21), whose parent is documentation commit `ba12c6639eb6d0ebb6dae9c007311bdbabc002c9`.
 - Vercel production deployment `dpl_5Kd4FpyJyQQA8BXLnuLchPHji6fP` is **READY** and owns the `operational-genius.vercel.app` production alias. Its frontend source commit is `bd59ae1f73bf3511341a098f33362351bae1e088`.
 - Render service `operational-genius` is active. Its latest live backend deployment is `dep-dcj7g0rtqb8s73bi7q8g`, commit `085ca2dd2fd9b327b3000d15809bd7948b5bb13f`, status **live**.
-- The newer GitHub commit `ba12c663` changes documentation only. The Vercel deployment query returned no deployment for that commit, and Render's backend root directory has not changed. The currently live frontend/backend commits are therefore recorded separately rather than incorrectly claiming both services run the GitHub documentation commit.
+- The GitHub commits `ba12c663` and `f94d089` change documentation only. The Vercel deployment query returned no deployment for that commit, and Render's backend root directory has not changed. The currently live frontend/backend commits are therefore recorded separately rather than incorrectly claiming both services run the GitHub documentation commit.
 - PR #19 frontend-quality workflow run #177 completed successfully. The documentation-only `ba12c663` commit has no matching push-event workflow run in the queried workflow history.
 
 ## Read-only production smoke checks

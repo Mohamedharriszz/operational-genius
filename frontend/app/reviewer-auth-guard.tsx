@@ -18,6 +18,7 @@ export default function ReviewerAuthGuard({ children }: { children: React.ReactN
       setReady(true);
       return () => { active = false; };
     }
+    setReady(false);
     fetch("/api/auth/session", { cache: "no-store" })
       .then(response => response.ok ? response.json() : { authenticated: false })
       .then(data => {
@@ -25,7 +26,7 @@ export default function ReviewerAuthGuard({ children }: { children: React.ReactN
         if (data.authenticated) setReady(true);
         else router.replace(`/login?next=${encodeURIComponent(pathname)}`);
       })
-      .catch(() => router.replace(`/login?next=${encodeURIComponent(pathname)}`));
+      .catch(() => { if (active) router.replace(`/login?next=${encodeURIComponent(pathname)}`); });
     return () => { active = false; };
   }, [isPublic, pathname, router]);
 

@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { LogOut } from "lucide-react";
 
 const PUBLIC_PATHS = ["/", "/login"];
 
@@ -31,5 +32,12 @@ export default function ReviewerAuthGuard({ children }: { children: React.ReactN
   if (!isPublic && !ready) {
     return <main className="reviewer-auth-loading" role="status">Checking reviewer session…</main>;
   }
-  return <>{children}</>;
+  async function signOut() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    setReady(false);
+    router.replace("/login");
+    router.refresh();
+  }
+
+  return <>{children}{!isPublic && ready && <button type="button" className="reviewer-signout" onClick={signOut}><LogOut size={14}/> Sign out</button>}</>;
 }

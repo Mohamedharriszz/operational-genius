@@ -5,11 +5,13 @@ on:
     paths:
       - "frontend/**"
       - ".github/workflows/frontend-quality.yml"
+      - "scripts/check_reviewer_route_protection.mjs"
   push:
     branches: ["**"]
     paths:
       - "frontend/**"
       - ".github/workflows/frontend-quality.yml"
+      - "scripts/check_reviewer_route_protection.mjs"
   workflow_dispatch:
 
 jobs:

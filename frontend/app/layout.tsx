@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import ReviewerAuthGuard from "./reviewer-auth-guard";
 
 export const metadata: Metadata = {
   title: "Operational Genius | AI Operations",
@@ -11,7 +12,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body><ReviewerAuthGuard>{children}</ReviewerAuthGuard></body>
     </html>
   );
 }

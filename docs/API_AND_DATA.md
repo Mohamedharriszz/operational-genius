@@ -1,5 +1,7 @@
 # API and data notes
 
+For the complete deployed OpenAPI 3.1.0 endpoint inventory, authentication map, request schemas, and contract follow-ups, see the [OpenAPI reference](OPENAPI_REFERENCE.md). The live contract is available at https://operational-genius.onrender.com/openapi.json.
+
 ## Public demo endpoints
 
 | Endpoint | Purpose |
@@ -11,7 +13,7 @@
 | `GET /api/v1/integrations` | Integration catalogue |
 | `GET /api/v1/integrations/weather` | Open-Meteo weather |
 | `GET /api/v1/integrations/locations/search` | Open-Meteo geocoding |
-| `GET /api/v1/integrations/route` | OSRM route estimate |
+| `GET /api/v1/integrations/routes` | OSRM route estimate |
 
 ## Reviewer-protected endpoints
 

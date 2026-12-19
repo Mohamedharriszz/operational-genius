@@ -1,16 +1,21 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ShieldCheck, LockKeyhole, ArrowRight, LoaderCircle } from "lucide-react";
 
 export default function ReviewerLoginPage() {
   const router = useRouter();
-  const search = useSearchParams();
+  const [nextPath, setNextPath] = useState("/approvals");
   const [credential, setCredential] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("next") || "/approvals";
+    setNextPath(requested.startsWith("/") && !requested.startsWith("//") ? requested : "/approvals");
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -25,9 +30,7 @@ export default function ReviewerLoginPage() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Sign-in failed.");
-      const requested = search.get("next") || "/approvals";
-      const next = requested.startsWith("/") && !requested.startsWith("//") ? requested : "/approvals";
-      router.replace(next);
+      router.replace(nextPath);
       router.refresh();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not sign in. Try again.");

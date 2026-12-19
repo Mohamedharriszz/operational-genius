@@ -1,6 +1,7 @@
+import Link from "next/link";
 "use client";
 
-import { AlertTriangle, Activity, ArrowLeft, Clock3, ShieldCheck } from "lucide-react";
+import { AlertTriangle, Activity, ArrowLeft, Clock3, ShieldCheck, Truck } from "lucide-react";
 
 type Incident = {
   incident_key: string;

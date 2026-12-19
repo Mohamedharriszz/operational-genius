@@ -142,7 +142,7 @@ export default function AIOperationsPage() {
           <Link className="nav-item" href="/integrations">Integrations</Link>
           <Link className="nav-item" href="/analytics">Analytics</Link>
         </nav>
-        <div className="sidebar-bottom"><span className="online-dot"/> LangGraph workflow<span>v0.5.0</span></div>
+        <div className="sidebar-bottom"><span className="online-dot"/> LangGraph workflow<span>DEMO BUILD</span></div>
       </aside>
       <section className="main-area">
         <header className="topbar"><div className="breadcrumb"><Link href="/" style={{color:"inherit",textDecoration:"none"}}>Workspace</Link><span>/</span> AI Operations</div><div className="top-actions"><div className="demo-label">HUMAN CONTROL GATE</div></div></header>
@@ -209,7 +209,7 @@ export default function AIOperationsPage() {
               <button className="text-button" disabled={saving || approvalCreated || !actions.length} onClick={requestApproval} style={{marginTop:14,background:"#244a78",color:"#fff",padding:"10px 15px",borderRadius:6,opacity:saving || approvalCreated ? 0.65 : 1}}>{saving ? "Creating request…" : approvalCreated ? "Approval request created" : "Create human approval request"}</button>
             </article>
           </>}
-          <footer>OPERATIONAL GENIUS · Stage 12.5 · LangGraph multi-agent operations · Human approval required · Simulation only</footer>
+          <footer>OPERATIONAL GENIUS · DEMO ENVIRONMENT · LangGraph multi-agent operations · Human approval required · Simulation only</footer>
         </div>
       </section>
     </main>

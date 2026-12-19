@@ -66,7 +66,7 @@ export default function AnalyticsPage() {
     const timeout = setTimeout(() => controller.abort(), 12000);
     const endpoints = [
       { name: "shipment summary", url: API + "/api/v1/shipments/summary" },
-      { name: "incidents", url: API + "/api/v1/incidents" },
+      { name: "incidents", url: "/api/incidents" },
       { name: "request metrics", url: API + "/api/v1/observability/metrics" },
       { name: "request history", url: API + "/api/v1/observability/metrics/history?days=7" }
     ];

@@ -183,7 +183,7 @@ export default function AgentStudioPage() {
   const evidenceCount = Number(report?.policy_research?.evidence_count || 0);
 
   return (
-    <main className="app-shell">
+    <main className="app-shell agent-studio-page">
       <aside className="sidebar">
         <div className="brand"><div className="brand-icon"><Bot size={22}/></div><div><strong>OPERATIONAL</strong><span>GENIUS</span></div></div>
         <div className="workspace"><span className="workspace-dot"/> DEMO LOGISTICS CO.</div>

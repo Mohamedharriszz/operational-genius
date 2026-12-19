@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse, after } from "next/server";
 import { emitLog, flushLogs } from "@/lib/posthog-logs";
+import { requireReviewerSession, hasSameOrigin } from "@/lib/reviewer-auth";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
+  if (!hasSameOrigin(request)) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  const authFailure = requireReviewerSession(request);
+  if (authFailure) return authFailure;
   const base = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
   if (!base) return NextResponse.json({ error: "Backend URL is not configured." }, { status: 503 });
   try {

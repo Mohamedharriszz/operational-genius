@@ -143,7 +143,7 @@ export default function AnalyticsPage() {
           <Link href="/integrations" className="nav-item"><Package size={18}/> Integrations</Link>
           <Link href="/analytics" className="nav-item active"><BarChart3 size={18}/> Analytics</Link>
         </nav>
-        <div className="sidebar-bottom"><span className="online-dot"/> Live operational snapshot<span>v0.4.0</span></div>
+        <div className="sidebar-bottom"><span className="online-dot"/> Live operational snapshot<span>DEMO BUILD</span></div>
       </aside>
 
       <section className="main-area">

@@ -121,7 +121,7 @@ export default function AnalyticsPage() {
   const aiEvents = Object.entries(snapshot.metrics?.ai_calls || {});
 
   return (
-    <main className="app-shell">
+    <main className="app-shell analytics-page">
       <aside className="sidebar">
         <div className="brand"><div className="brand-icon"><Zap size={22}/></div><div><strong>OPERATIONAL</strong><span>GENIUS</span></div></div>
         <div className="workspace"><span className="workspace-dot"/> DEMO LOGISTICS CO.</div>

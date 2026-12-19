@@ -1,8 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { Activity, AlertTriangle, Bot, CheckCircle2, Clock3, Database, LayoutDashboard, Package, RefreshCw, ShieldCheck, Truck, Zap, Cloud, BookOpen, Route } from "lucide-react";
+import { Activity, AlertTriangle, Bot, CheckCircle2, Clock3, Database, Package, RefreshCw, ShieldCheck, Zap, Cloud, BookOpen, Route } from "lucide-react";
 
 type Check = { name: string; status: string; detail: string; checkedAt?: string };
 type ApiData = Record<string, unknown>;

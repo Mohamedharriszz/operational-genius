@@ -8,6 +8,10 @@ const protectedRoutes = [
   ["frontend/app/api/approvals/route.ts", "GET", false],
   ["frontend/app/api/incidents/route.ts", "GET", false],
   ["frontend/app/api/incidents/route.ts", "POST", true],
+  ["frontend/app/api/agent-studio/route.ts", "GET", false],
+  ["frontend/app/api/agent-studio/investigate/route.ts", "POST", true],
+  ["frontend/app/api/agent-studio/knowledge/search/route.ts", "POST", true],
+  ["frontend/app/api/agent-studio/knowledge/ingest/route.ts", "POST", true],
   ["frontend/app/api/approvals/[approvalId]/decision/route.ts", "POST", true],
   ["frontend/app/api/executions/route.ts", "GET", false],
   ["frontend/app/api/incidents/[incidentKey]/history/route.ts", "GET", false],
@@ -28,6 +32,16 @@ for (const marker of ["httpOnly: true", 'sameSite: "strict"', 'secure: process.e
 const incidentProxy = readFileSync(resolve(root, "app/api/incidents/route.ts"), "utf8");
 for (const marker of ["requireReviewerSession", "hasSameOrigin", "DEMO_REVIEWER_TOKEN", "X-Demo-Reviewer-Token"]) {
   if (!incidentProxy.includes(marker)) failures.push(`incident proxy: missing ${marker}`);
+}
+for (const path of ["app/api/agent-studio/investigate/route.ts", "app/api/agent-studio/knowledge/search/route.ts", "app/api/agent-studio/knowledge/ingest/route.ts"]) {
+  const source = readFileSync(resolve(root, path), "utf8");
+  for (const marker of ["requireReviewerSession", "hasSameOrigin", "DEMO_REVIEWER_TOKEN", "X-Demo-Reviewer-Token"]) {
+    if (!source.includes(marker)) failures.push(`${path}: missing ${marker}`);
+  }
+}
+const agentStudio = readFileSync(resolve(root, "app/api/agent-studio/route.ts"), "utf8");
+for (const marker of ["requireReviewerSession", "DEMO_REVIEWER_TOKEN", "X-Demo-Reviewer-Token"]) {
+  if (!agentStudio.includes(marker)) failures.push(`agent-studio proxy: missing ${marker}`);
 }
 const approvalProxy = readFileSync(resolve(root, "app/api/ai-operations/approval/route.ts"), "utf8");
 if (!approvalProxy.includes("X-Demo-Reviewer-Token")) failures.push("approval proxy: missing backend reviewer token forwarding");

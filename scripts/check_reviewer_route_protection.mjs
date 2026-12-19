@@ -35,6 +35,9 @@ const logout = readFileSync(resolve(root, "app/api/auth/logout/route.ts"), "utf8
 if (!logout.includes("hasSameOrigin")) failures.push("logout route: missing same-origin protection");
 const guard = readFileSync(resolve(root, "app/reviewer-auth-guard.tsx"), "utf8");
 if (!guard.includes("setReady(false)")) failures.push("reviewer route guard: missing protected-navigation reset");
+const home = readFileSync(resolve(root, "app/page.tsx"), "utf8");
+if (!home.includes('href="/login"') || !home.includes("Reviewer sign in")) failures.push("public overview: missing reviewer sign-in entry point");
+if (!guard.includes('const PUBLIC_PATHS = ["/", "/login"]')) failures.push("reviewer route guard: public overview/login allowlist changed unexpectedly");
 if (failures.length) {
   console.error("Reviewer route protection audit FAILED:");
   for (const failure of failures) console.error(`- ${failure}`);

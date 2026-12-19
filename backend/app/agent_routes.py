@@ -1,6 +1,6 @@
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Header
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -9,6 +9,7 @@ from .models import Shipment
 from .agent_engine import run_investigation
 from .llm_engine import get_llm_status
 from .live_context import build_live_shipment_context
+from .approval_routes import verify_reviewer
 
 router = APIRouter(prefix="/api/v1/agents", tags=["AI Agents"])
 
@@ -35,7 +36,11 @@ def agent_status():
 
 
 @router.post("/investigate")
-def investigate_shipment(request: InvestigationRequest):
+def investigate_shipment(
+    request: InvestigationRequest,
+    reviewer_token: str | None = Header(default=None, alias="X-Demo-Reviewer-Token")
+):
+    verify_reviewer(reviewer_token)
     db: Session = SessionLocal()
 
     try:

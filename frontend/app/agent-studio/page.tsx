@@ -1,15 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   Activity, Bot, BookOpen, CheckCircle2, Clock3, FileSearch,
   RefreshCw, ShieldCheck, Upload, Workflow,
   AlertTriangle, Search
 } from "lucide-react";
-
-const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 
 type Shipment = {
   external_id: string;
@@ -65,9 +63,6 @@ export default function AgentStudioPage() {
   const [knowledge, setKnowledge] = useState<KnowledgeStatus | null>(null);
   const [report, setReport] = useState<Investigation | null>(null);
   const [query, setQuery] = useState("");
-  const [reviewerToken, setReviewerToken] = useState("");
-  const reviewerTokenRef = useRef(reviewerToken);
-  useEffect(() => { reviewerTokenRef.current = reviewerToken; }, [reviewerToken]);
   const [evidence, setEvidence] = useState<Evidence[]>([]);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState("");
@@ -77,48 +72,33 @@ export default function AgentStudioPage() {
 
   const refresh = useCallback(async () => {
     setError("");
-    const requests = await Promise.allSettled([
-      fetch(API + "/api/v1/agents/status", { cache: "no-store" }),
-      fetch(API + "/api/v1/multi-agent/status", { cache: "no-store" }),
-      fetch(API + "/api/v1/knowledge/status", {
-        cache: "no-store",
-        headers: reviewerTokenRef.current.trim() ? { "X-Demo-Reviewer-Token": reviewerTokenRef.current.trim() } : {}
-      }),
-      fetch(API + "/api/v1/shipments?limit=100", { cache: "no-store" })
-    ]);
-    const read = async (index: number) => {
-      const item = requests[index];
-      if (item.status !== "fulfilled" || !item.value.ok) return null;
-      return item.value.json();
-    };
-    const [single, multi, kb, shipmentPayload] = await Promise.all([0,1,2,3].map(read));
-    if (single) setAgentStatus(single);
-    if (multi) setWorkflowStatus(multi);
-    if (kb) setKnowledge(kb);
-    if (shipmentPayload) {
-      const rows = Array.isArray(shipmentPayload.shipments) ? shipmentPayload.shipments : [];
-      setShipments(rows);
-      setShipmentId(current => current || rows[0]?.external_id || "");
+    try {
+      const response = await fetch("/api/agent-studio", { cache: "no-store" });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || "Agent Studio refresh failed (HTTP " + response.status + ").");
+      if (payload.agentStatus) setAgentStatus(payload.agentStatus);
+      if (payload.workflowStatus) setWorkflowStatus(payload.workflowStatus);
+      if (payload.knowledge) setKnowledge(payload.knowledge);
+      if (payload.shipments) {
+        const rows = Array.isArray(payload.shipments.shipments) ? payload.shipments.shipments : [];
+        setShipments(rows);
+        setShipmentId(current => current || rows[0]?.external_id || "");
+      }
+      if (payload.errors?.knowledge) setError("Knowledge status is unavailable. Check reviewer service configuration.");
+      setUpdated(new Date().toLocaleTimeString());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not refresh Agent Studio.");
     }
-    if (!single && !multi && !kb && !shipmentPayload) {
-      setError("The backend could not be reached. Check the API service and try again.");
-    }
-    setUpdated(new Date().toLocaleTimeString());
   }, []);
-
   useEffect(() => { void refresh(); }, [refresh]);
 
   async function runWorkflow() {
     if (!shipmentId || busy) return;
-    if (!reviewerToken.trim()) {
-      setError("Enter the reviewer token before running the private shipment investigation.");
-      return;
-    }
     setBusy("workflow"); setError(""); setNotice(""); setReport(null);
     try {
-      const response = await fetch(API + "/api/v1/multi-agent/investigate", {
+      const response = await fetch("/api/agent-studio/investigate", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Demo-Reviewer-Token": reviewerToken.trim() },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ shipment_id: shipmentId, concern })
       });
       const data = await response.json();
@@ -132,17 +112,12 @@ export default function AgentStudioPage() {
 
   async function uploadDocument() {
     if (!file || busy) return;
-    if (!reviewerToken.trim()) {
-      setError("Enter the reviewer token before uploading a document.");
-      return;
-    }
     setBusy("upload"); setError(""); setNotice("");
     try {
       const body = new FormData();
       body.append("file", file);
-      const response = await fetch(API + "/api/v1/knowledge/ingest", {
+      const response = await fetch("/api/agent-studio/knowledge/ingest", {
         method: "POST",
-        headers: { "X-Demo-Reviewer-Token": reviewerToken.trim() },
         body
       });
       const data = await response.json();
@@ -157,18 +132,11 @@ export default function AgentStudioPage() {
 
   async function searchKnowledge() {
     if (query.trim().length < 3 || busy) return;
-    if (!reviewerToken.trim()) {
-      setError("Enter the reviewer token before searching private knowledge documents.");
-      return;
-    }
     setBusy("search"); setError(""); setNotice(""); setEvidence([]);
     try {
-      const response = await fetch(API + "/api/v1/knowledge/search", {
+      const response = await fetch("/api/agent-studio/knowledge/search", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Demo-Reviewer-Token": reviewerToken.trim()
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query, top_k: 5 })
       });
       const data = await response.json();
@@ -264,10 +232,7 @@ export default function AgentStudioPage() {
 
           <article className="panel" style={{padding:20,marginBottom:17}}>
             <div className="panel-heading"><div><h2>Knowledge workspace</h2><p>Upload policy documents and inspect retrieved passages. Supported formats: PDF, TXT and Markdown (15 MB maximum).</p></div><BookOpen size={19}/></div>
-            <p style={{fontSize:11,color:"#aab8cb",lineHeight:1.6,marginBottom:12}}>Document upload and private knowledge search require reviewer authentication. The token is held only in this page&apos;s memory and sent over HTTPS; it is not saved in browser storage.</p>
-            <label style={{display:"grid",gap:8,fontSize:11,color:"#aab8cb",maxWidth:440,marginBottom:14}}>REVIEWER TOKEN
-              <input type="password" value={reviewerToken} onChange={e=>setReviewerToken(e.target.value)} autoComplete="off" placeholder="Enter DEMO_REVIEWER_TOKEN" style={{background:"#131e30",color:"#edf3fc",border:"1px solid #30415a",padding:11,borderRadius:6}}/>
-            </label>
+            <p style={{fontSize:11,color:"#aab8cb",lineHeight:1.6,marginBottom:12}}>Reviewer authentication is verified by the server session. Backend credentials remain server-side and are never requested or stored in this page.</p>
             <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:13,alignItems:"end"}}>
               <label style={{display:"grid",gap:8,fontSize:11,color:"#aab8cb"}}>DOCUMENT TO INDEX
                 <input type="file" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown" onChange={e=>setFile(e.target.files?.[0] || null)} style={{fontSize:11,color:"#aab8cb"}}/>

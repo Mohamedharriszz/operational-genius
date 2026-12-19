@@ -27,9 +27,13 @@ class OpenAPIContractTests(unittest.TestCase):
     def test_all_reviewer_operations_are_protected(self):
         expected = {
             ("/api/v1/shipments/{shipment_id}/detail", "get"),
+            ("/api/v1/shipments/ingest", "post"),
+            ("/api/v1/incidents", "get"),
+            ("/api/v1/incidents", "post"),
             ("/api/v1/incidents/{incident_key}/status", "patch"),
             ("/api/v1/incidents/{incident_key}/history", "get"),
             ("/api/v1/approvals/requests", "get"),
+            ("/api/v1/approvals/requests", "post"),
             ("/api/v1/approvals/requests/{approval_id}/decision", "post"),
             ("/api/v1/approvals/audit", "get"),
             ("/api/v1/execution/approvals/{approval_id}/execute", "post"),
@@ -39,6 +43,7 @@ class OpenAPIContractTests(unittest.TestCase):
             ("/api/v1/knowledge/search", "post"),
             ("/api/v1/knowledge/investigate/{shipment_id}", "post"),
             ("/api/v1/multi-agent/investigate", "post"),
+            ("/api/v1/agents/investigate", "post"),
             ("/api/v1/integrations/webhooks/events", "get"),
         }
         actual = set()
@@ -53,8 +58,6 @@ class OpenAPIContractTests(unittest.TestCase):
         public_operations = [
             ("/health", "get"),
             ("/api/v1/shipments", "get"),
-            ("/api/v1/incidents", "get"),
-            ("/api/v1/approvals/requests", "post"),
             ("/api/v1/integrations", "get"),
         ]
         for path, method in public_operations:

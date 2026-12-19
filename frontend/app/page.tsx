@@ -163,6 +163,7 @@ export default function Home() {
           </div>
           <div className="og-top-right">
             <div className="og-command"><Activity size={15} /><span>Operations workspace</span></div>
+            <Link href="/login" className="og-refresh" style={{ textDecoration: "none" }}><ShieldCheck size={14} /> Reviewer sign in</Link>
             <span className="og-env-pill"><i /> DEMO ENVIRONMENT</span>
             <span className="og-top-icon" aria-hidden="true"><ShieldCheck size={18} /></span>
             <span className="og-top-avatar">MH</span>

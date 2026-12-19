@@ -4,7 +4,7 @@ name: Backend integration resilience tests
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
     paths:
       - "backend/app/**"
       - "backend/tests/**"

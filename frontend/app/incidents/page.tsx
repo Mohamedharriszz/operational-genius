@@ -19,7 +19,6 @@ type Incident = {
   created_at: string;
 };
 
-const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 const titleCase = (value: string) => value.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
 
 export default function IncidentsPage() {
@@ -43,7 +42,7 @@ export default function IncidentsPage() {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12000);
     try {
-      const response = await fetch(`${API}/api/v1/incidents`, { cache: "no-store", signal: controller.signal });
+      const response = await fetch("/api/incidents", { cache: "no-store", signal: controller.signal });
       if (!response.ok) throw new Error(`Incident API returned HTTP ${response.status}`);
       const payload = await response.json();
       setItems(Array.isArray(payload.items) ? payload.items : []);
@@ -96,7 +95,7 @@ export default function IncidentsPage() {
     setError("");
     setMessage("");
     try {
-      const response = await fetch(`${API}/api/v1/incidents`, {
+      const response = await fetch("/api/incidents", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

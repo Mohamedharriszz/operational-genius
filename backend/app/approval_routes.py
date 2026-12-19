@@ -63,7 +63,11 @@ def write_audit(
 
 
 @router.post("/requests")
-def create_approval_request(payload: ApprovalCreate):
+def create_approval_request(
+    payload: ApprovalCreate,
+    reviewer_token: str | None = Header(default=None, alias="X-Demo-Reviewer-Token")
+):
+    reviewer_id = verify_reviewer(reviewer_token)
     db = SessionLocal()
 
     try:
@@ -82,7 +86,7 @@ def create_approval_request(payload: ApprovalCreate):
             requested_action=payload.requested_action,
             rationale=payload.rationale,
             status="pending",
-            requested_by="operations_agent"
+            requested_by=reviewer_id
         )
 
         db.add(approval)

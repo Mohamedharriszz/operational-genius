@@ -105,9 +105,9 @@ export default function Home() {
   }, [shipments, query]);
   const total = summary ? Number(summary.total_shipments || 0) : null;
   const statusRows = [
-    { label: "In transit", value: Number(counts.in_transit || 0), tone: "bar-blue" },
-    { label: "Delivered", value: Number(counts.delivered || 0), tone: "bar-green" },
-    { label: "Delayed", value: Number(counts.delayed || 0), tone: "bar-amber" }
+    { label: "In transit", value: summary ? Number(counts.in_transit || 0) : null, tone: "bar-blue" },
+    { label: "Delivered", value: summary ? Number(counts.delivered || 0) : null, tone: "bar-green" },
+    { label: "Delayed", value: summary ? Number(counts.delayed || 0) : null, tone: "bar-amber" }
   ];
 
   return (
@@ -213,8 +213,8 @@ export default function Home() {
               <div className="og-distribution-total"><strong>{total === null ? "—" : formatCount(total)}</strong><span>Total records</span></div>
               <div className="og-bars">
                 {statusRows.map(row => {
-                  const percent = total !== null && total > 0 ? Math.min(100, (row.value / total) * 100) : 0;
-                  return <div className="og-bar-row" key={row.label}><div><span>{row.label}</span><strong>{formatCount(row.value)} <small>{Math.round(percent)}%</small></strong></div><div className="og-bar-track"><span className={row.tone} style={{ width: percent + "%" }} /></div></div>;
+                  const percent = total !== null && total > 0 && row.value !== null ? Math.min(100, (row.value / total) * 100) : 0;
+                  return <div className="og-bar-row" key={row.label}><div><span>{row.label}</span><strong>{row.value === null ? "—" : formatCount(row.value)} {row.value !== null && <small>{Math.round(percent)}%</small>}</strong></div><div className="og-bar-track"><span className={row.tone} style={{ width: percent + "%" }} /></div></div>;
                 })}
               </div>
               <div className="og-distribution-note"><FileSearch size={15} /><span>Figures reflect database status values, not predictive estimates.</span></div>

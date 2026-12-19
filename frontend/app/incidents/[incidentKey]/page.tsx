@@ -1,9 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import { useParams } from "next/navigation";
-import { AlertTriangle, Activity, ArrowLeft, Clock3, LayoutDashboard, Package, ShieldCheck, Truck } from "lucide-react";
+import { AlertTriangle, Activity, ArrowLeft, Clock3, ShieldCheck } from "lucide-react";
 
 type Incident = {
   incident_key: string;

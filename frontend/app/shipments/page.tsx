@@ -68,7 +68,7 @@ export default function ShipmentsPage() {
   }, [load]);
 
   return (
-    <main className="app-shell">
+    <main className="app-shell shipments-page">
       <aside className="sidebar">
         <div className="brand"><div className="brand-icon"><Package size={22}/></div><div><strong>OPERATIONAL</strong><span>GENIUS</span></div></div>
         <div className="workspace"><span className="workspace-dot"/> DEMO LOGISTICS CO.</div>
@@ -102,11 +102,11 @@ export default function ShipmentsPage() {
           </section>
           <article className="panel">
             <div className="panel-heading"><div><h2>Shipment Register</h2><p>{rows.length} records returned by the backend · auto-refreshes every 30 seconds</p></div><button className="text-button" onClick={load} disabled={loading} aria-busy={loading}><RefreshCw size={14} style={{verticalAlign:"middle",marginRight:5}} className={loading ? "animate-spin" : ""}/>{loading ? "Refreshing..." : "Refresh"}</button></div>
-            {error && <p role="alert" style={{color:"#ff9c9c"}}>{error}</p>}
+            {error && <p role="alert" className="app-error">{error}</p>}
             <div className="table-wrap"><table>
               <thead><tr><th>SHIPMENT ID</th><th>ORIGIN</th><th>DESTINATION</th><th>CARRIER</th><th>STATUS</th><th>PROMISED DELIVERY</th><th>SOURCE</th></tr></thead>
               <tbody>
-                {rows.map(row=><tr key={row.id}><td><Link href={`/shipments/${encodeURIComponent(row.external_id)}`} style={{color:"#9bbcff",fontWeight:700,textDecoration:"underline"}}>{row.external_id}</Link></td><td>{row.origin}</td><td>{row.destination}</td><td>{row.carrier}</td><td><span className={"severity "+(row.status==="delayed"?"high":row.status==="delivered"?"low":"medium")}>{titleCase(row.status)}</span></td><td>{row.promised_delivery || "—"}</td><td>{row.source || "database"}</td></tr>)}
+                {rows.map(row=><tr key={row.id}><td><Link href={`/shipments/${encodeURIComponent(row.external_id)}`} className="app-inline-link">{row.external_id}</Link></td><td>{row.origin}</td><td>{row.destination}</td><td>{row.carrier}</td><td><span className={"severity "+(row.status==="delayed"?"high":row.status==="delivered"?"low":"medium")}>{titleCase(row.status)}</span></td><td>{row.promised_delivery || "—"}</td><td>{row.source || "database"}</td></tr>)}
                 {!error && rows.length===0 && <tr><td colSpan={7}>No shipment records found.</td></tr>}
               </tbody>
             </table></div>

@@ -113,6 +113,6 @@ After deployment, run `python scripts/smoke_test.py` against the API. See [Demo 
 
 ## Project status
 
-Stages 15–17 cover Agent Studio integration, security/comprehensive testing, and portfolio/pilot readiness. The current development branches are validated independently; production deployment remains a separate approval and verification step.
+The deployed portfolio demo includes shipment visibility, five sequential LangGraph roles, reviewer authentication, a human approval queue, audit history, allow-listed simulation-only execution, and request observability. Stage 28 adds regression coverage for approval, incident audit, and execution idempotency. The project uses simulated logistics records and is not a live carrier/ERP integration. See the operations workflow validation and portfolio case study for the tested boundaries and known limitations.
 
 This is a portfolio demonstration. Confirm data rights, security controls, service contracts, backups, and operational support before adapting it for a real business.

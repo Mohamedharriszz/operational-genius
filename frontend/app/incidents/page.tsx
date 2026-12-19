@@ -1,5 +1,8 @@
-import Link from "next/link";
 "use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import posthog from "posthog-js";
 
 import { AlertTriangle, Clock3, RefreshCw, ShieldCheck, PlusCircle } from "lucide-react";
 

@@ -6,6 +6,8 @@
 - **Source:** https://github.com/Mohamedharriszz/operational-genius
 - **Portfolio case study:** [Engineering decisions, architecture, challenges, and limitations](docs/PORTFOLIO_CASE_STUDY.md)
 - **Recruiter demo guide:** [Three-minute walkthrough and evidence checklist](docs/RECRUITER_DEMO_GUIDE.md)
+- **OpenAPI reference:** [Complete endpoint inventory and request schemas](docs/OPENAPI_REFERENCE.md)
+- **Release evidence:** [Release status and verification matrix](docs/RELEASE_STATUS_2026-12-19.md)
 
 Operational Genius demonstrates shipment visibility, incident context, policy retrieval, coordinated specialist agents, human approvals, simulation-only execution, and operational observability.
 
@@ -36,7 +38,7 @@ FastAPI service
   +-- Open-Meteo / OSRM public APIs
 ```
 
-See the [portfolio case study](docs/PORTFOLIO_CASE_STUDY.md), [Architecture](docs/ARCHITECTURE.md), [Security model](docs/SECURITY_MODEL.md), [operations workflow validation](docs/OPERATIONS_WORKFLOW_VALIDATION.md), and [API and data notes](docs/API_AND_DATA.md).
+See the [portfolio case study](docs/PORTFOLIO_CASE_STUDY.md), [Architecture](docs/ARCHITECTURE.md), [Security model](docs/SECURITY_MODEL.md), [operations workflow validation](docs/OPERATIONS_WORKFLOW_VALIDATION.md), and [API and data notes](docs/API_AND_DATA.md), and the [OpenAPI reference](docs/OPENAPI_REFERENCE.md).
 
 ## Run locally
 

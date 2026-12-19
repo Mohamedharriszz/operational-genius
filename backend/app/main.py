@@ -77,6 +77,9 @@ from app import models
 # Creates newly introduced tables without dropping existing records.
 Base.metadata.create_all(bind=engine)
 
+from app.auth_rate_limit_routes import router as auth_rate_limit_router
+app.include_router(auth_rate_limit_router)
+
 from app.shipment_routes import router as shipment_router
 app.include_router(shipment_router)
 

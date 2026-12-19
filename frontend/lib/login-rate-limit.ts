@@ -1,53 +1,38 @@
+import { createHmac } from "node:crypto";
 import { NextRequest } from "next/server";
 
-const WINDOW_MS = 15 * 60 * 1000;
-const BLOCK_MS = 15 * 60 * 1000;
-const MAX_FAILURES = 5;
-const MAX_ENTRIES = 10_000;
+type RateLimitResult = { limited: boolean; retryAfter: number };
 
-type AttemptState = { failures: number[]; blockedUntil: number };
-const attempts = new Map<string, AttemptState>();
-
-function clientKey(request: NextRequest) {
-  const ip = request.headers.get("x-real-ip")?.trim()
-    || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
-    || "unknown";
-  return ip.slice(0, 128);
+function clientKey(request: NextRequest, token: string) {
+  const ip = request.headers.get("x-real-ip")?.trim() || "unknown";
+  return createHmac("sha256", token).update("operational-genius:reviewer-login-ip:" + ip).digest("hex");
 }
 
-function prune(now: number) {
-  for (const [key, state] of attempts) {
-    state.failures = state.failures.filter((timestamp) => now - timestamp < WINDOW_MS);
-    if (state.blockedUntil <= now && state.failures.length === 0) attempts.delete(key);
+async function requestLimiter(action: "check" | "failure" | "clear", request: NextRequest, token: string) {
+  const base = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
+  if (!base || !token) throw new Error("Reviewer login protection is not configured.");
+  const response = await fetch(base + "/api/v1/auth/rate-limit/" + action, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Demo-Reviewer-Token": token },
+    body: JSON.stringify({ client_key: clientKey(request, token) }),
+    cache: "no-store",
+    signal: AbortSignal.timeout(5000)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    if (response.status === 401) throw new Error("Reviewer credentials differ between the frontend and backend services.");
+    throw new Error("Shared login protection is unavailable (HTTP " + response.status + ").");
   }
-  while (attempts.size > MAX_ENTRIES) {
-    const oldest = attempts.keys().next().value;
-    if (oldest === undefined) break;
-    attempts.delete(oldest);
-  }
+  return data;
 }
 
-export function loginRateLimit(request: NextRequest) {
-  const now = Date.now();
-  prune(now);
-  const state = attempts.get(clientKey(request));
-  if (!state || state.blockedUntil <= now) return { limited: false, retryAfter: 0 };
-  return { limited: true, retryAfter: Math.max(1, Math.ceil((state.blockedUntil - now) / 1000)) };
+export async function loginRateLimit(request: NextRequest, token: string): Promise<RateLimitResult> {
+  const data = await requestLimiter("check", request, token);
+  return { limited: data.limited === true, retryAfter: Math.max(0, Number(data.retry_after_seconds) || 0) };
 }
-
-export function recordFailedLogin(request: NextRequest) {
-  const now = Date.now();
-  prune(now);
-  const key = clientKey(request);
-  const state = attempts.get(key) || { failures: [], blockedUntil: 0 };
-  state.failures = state.failures.filter((timestamp) => now - timestamp < WINDOW_MS);
-  state.failures.push(now);
-  if (state.failures.length >= MAX_FAILURES) state.blockedUntil = now + BLOCK_MS;
-  attempts.delete(key);
-  attempts.set(key, state);
-  prune(now);
+export async function recordFailedLogin(request: NextRequest, token: string) {
+  return requestLimiter("failure", request, token);
 }
-
-export function clearLoginFailures(request: NextRequest) {
-  attempts.delete(clientKey(request));
+export async function clearLoginFailures(request: NextRequest, token: string) {
+  return requestLimiter("clear", request, token);
 }

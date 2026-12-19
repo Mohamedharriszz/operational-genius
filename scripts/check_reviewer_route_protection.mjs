@@ -51,8 +51,13 @@ for (const marker of ["hasSameOrigin", "verifyLoginCredential", "REVIEWER_COOKIE
   if (!login.includes(marker)) failures.push(`login route: missing ${marker}`);
 }
 const limiter = readFileSync(resolve(root, "lib/login-rate-limit.ts"), "utf8");
-for (const marker of ["MAX_FAILURES = 5", "WINDOW_MS = 15 * 60 * 1000", "BLOCK_MS = 15 * 60 * 1000", "MAX_ENTRIES = 10_000"]) {
-  if (!limiter.includes(marker)) failures.push(`login-rate-limit.ts: missing ${marker}`);
+for (const marker of ["createHmac", "x-real-ip", "X-Demo-Reviewer-Token", "/api/v1/auth/rate-limit/", 'cache: "no-store"']) {
+  if (!limiter.includes(marker)) failures.push("login-rate-limit.ts: missing " + marker);
+}
+if (limiter.includes("new Map") || limiter.includes("const attempts")) failures.push("login-rate-limit.ts: process-local limiter must not be used");
+const backendLimiter = readFileSync(resolve(root, "../backend/app/auth_rate_limit_routes.py"), "utf8");
+for (const marker of ["MAX_FAILURES = 5", "WINDOW_SECONDS = 900", "BLOCK_SECONDS = 900", "with_for_update", "verify_reviewer"]) {
+  if (!backendLimiter.includes(marker)) failures.push("backend rate limiter: missing " + marker);
 }
 const logout = readFileSync(resolve(root, "app/api/auth/logout/route.ts"), "utf8");
 if (!logout.includes("hasSameOrigin")) failures.push("logout route: missing same-origin protection");

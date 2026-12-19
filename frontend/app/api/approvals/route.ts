@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireReviewerSession } from "@/lib/reviewer-auth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
+  const authFailure = requireReviewerSession(request);
+  if (authFailure) return authFailure;
+
   const apiBase = process.env.NEXT_PUBLIC_API_URL;
   const reviewerToken = process.env.DEMO_REVIEWER_TOKEN;
 

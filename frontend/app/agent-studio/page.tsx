@@ -1,11 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import {
   Activity, Bot, BookOpen, CheckCircle2, Clock3, FileSearch,
-  LayoutDashboard, RefreshCw, ShieldCheck, Upload, Workflow,
-  AlertTriangle, Search, Package
+  RefreshCw, ShieldCheck, Upload, Workflow,
+  AlertTriangle, Search
 } from "lucide-react";
 
 const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");

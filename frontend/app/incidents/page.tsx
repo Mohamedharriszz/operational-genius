@@ -1,9 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
-import posthog from "posthog-js";
-import { AlertTriangle, Clock3, LayoutDashboard, Package, RefreshCw, ShieldCheck, Truck, Activity, PlusCircle } from "lucide-react";
+import { AlertTriangle, Clock3, RefreshCw, ShieldCheck, PlusCircle } from "lucide-react";
 
 type Incident = {
   id: number | string;

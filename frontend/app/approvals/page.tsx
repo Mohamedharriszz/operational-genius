@@ -108,7 +108,7 @@ export default function ApprovalsPage() {
   const rejected = approvals.filter(item => item.status === "rejected").length;
 
   return (
-    <main className="app-shell">
+    <main className="app-shell approvals-page">
       <aside className="sidebar">
         <div className="brand"><div className="brand-icon"><ShieldCheck size={22}/></div><div><strong>OPERATIONAL</strong><span>GENIUS</span></div></div>
         <div className="workspace"><span className="workspace-dot"/> DEMO LOGISTICS CO.</div>

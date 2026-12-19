@@ -1,0 +1,43 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const root = process.cwd();
+const protectedRoutes = [
+  ["frontend/app/api/ai-operations/route.ts", "POST", true],
+  ["frontend/app/api/ai-operations/approval/route.ts", "POST", true],
+  ["frontend/app/api/approvals/route.ts", "GET", false],
+  ["frontend/app/api/approvals/[approvalId]/decision/route.ts", "POST", true],
+  ["frontend/app/api/executions/route.ts", "GET", false],
+  ["frontend/app/api/incidents/[incidentKey]/history/route.ts", "GET", false],
+  ["frontend/app/api/incidents/[incidentKey]/status/route.ts", "PATCH", true],
+  ["frontend/app/api/shipments/[shipmentId]/route.ts", "GET", false]
+];
+
+const failures = [];
+for (const [path, method, requiresOrigin] of protectedRoutes) {
+  const source = readFileSync(resolve(root, "..", path), "utf8");
+  if (!source.includes("requireReviewerSession")) failures.push(`${path}: missing reviewer session check`);
+  if (!source.includes(`export async function ${method}(`)) failures.push(`${path}: expected ${method} handler not found`);
+  if (requiresOrigin && !source.includes("hasSameOrigin")) failures.push(`${path}: missing same-origin protection`);
+}
+
+const auth = readFileSync(resolve(root, "lib/reviewer-auth.ts"), "utf8");
+for (const marker of ["httpOnly: true", 'sameSite: "strict"', "secure: process.env.NODE_ENV === \"production\"", "createHmac", "timingSafeEqual"]) {
+  if (!auth.includes(marker)) failures.push(`reviewer-auth.ts: missing ${marker}`);
+}
+const login = readFileSync(resolve(root, "app/api/auth/login/route.ts"), "utf8");
+for (const marker of ["hasSameOrigin", "verifyLoginCredential", "REVIEWER_COOKIE", "reviewerCookieOptions"]) {
+  if (!login.includes(marker)) failures.push(`login route: missing ${marker}`);
+}
+const logout = readFileSync(resolve(root, "app/api/auth/logout/route.ts"), "utf8");
+if (!logout.includes("hasSameOrigin")) failures.push("logout route: missing same-origin protection");
+const guard = readFileSync(resolve(root, "app/reviewer-auth-guard.tsx"), "utf8");
+if (!guard.includes("setReady(false)")) failures.push("reviewer route guard: missing protected-navigation reset");
+
+if (failures.length) {
+  console.error("Reviewer route protection audit FAILED:");
+  for (const failure of failures) console.error(`- ${failure}`);
+  process.exitCode = 1;
+} else {
+  console.log(`Reviewer route protection audit passed: ${protectedRoutes.length} protected routes, cookie controls, login/logout origin checks and navigation guard.`);
+}

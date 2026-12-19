@@ -26,7 +26,7 @@ type Summary = {
 };
 type Metric = {
   label: string;
-  value: number;
+  value: number | null;
   detail: string;
   icon: typeof Package;
   tone: "blue" | "amber" | "green" | "violet";
@@ -92,10 +92,10 @@ export default function Home() {
 
   const counts = summary?.by_status || {};
   const metrics: Metric[] = [
-    { label: "Total shipments", value: Number(summary?.total_shipments || 0), detail: "Records in operations database", icon: Package, tone: "blue" },
-    { label: "In transit", value: Number(counts.in_transit || 0), detail: "Currently moving through network", icon: Truck, tone: "violet" },
-    { label: "Delayed", value: Number(counts.delayed || 0), detail: "Require operational attention", icon: AlertTriangle, tone: "amber" },
-    { label: "Delivered", value: Number(counts.delivered || 0), detail: "Marked complete in database", icon: CheckCircle2, tone: "green" }
+    { label: "Total shipments", value: summary ? Number(summary.total_shipments || 0) : null, detail: "Records in operations database", icon: Package, tone: "blue" },
+    { label: "In transit", value: summary ? Number(counts.in_transit || 0) : null, detail: "Currently moving through network", icon: Truck, tone: "violet" },
+    { label: "Delayed", value: summary ? Number(counts.delayed || 0) : null, detail: "Require operational attention", icon: AlertTriangle, tone: "amber" },
+    { label: "Delivered", value: summary ? Number(counts.delivered || 0) : null, detail: "Marked complete in database", icon: CheckCircle2, tone: "green" }
   ];
   const filteredShipments = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -103,7 +103,7 @@ export default function Home() {
     return shipments.filter(item => [item.external_id, item.origin, item.destination, item.carrier, item.status]
       .some(value => (value || "").toLowerCase().includes(normalized)));
   }, [shipments, query]);
-  const total = Number(summary?.total_shipments || 0);
+  const total = summary ? Number(summary.total_shipments || 0) : null;
   const statusRows = [
     { label: "In transit", value: Number(counts.in_transit || 0), tone: "bar-blue" },
     { label: "Delivered", value: Number(counts.delivered || 0), tone: "bar-green" },
@@ -186,14 +186,14 @@ export default function Home() {
             <div className="og-ai-orb"><Sparkles size={21} /></div>
             <div className="og-ai-message"><span className="og-ai-kicker">OPERATIONAL GENIUS INTELLIGENCE</span><strong>Your AI operations workspace is ready.</strong><p>Investigate shipment risk, retrieve policy evidence, and prepare recommended next steps with human review.</p></div>
             <Link href="/agent-studio" className="og-ai-cta">Open Agent Studio <ArrowRight size={15} /></Link>
-            <div className="og-ai-status"><span className={apiStatus === "connected" ? "is-online" : apiStatus === "offline" ? "is-offline" : ""} />{apiStatus === "connected" ? "API connected" : apiStatus === "offline" ? "API unavailable" : "Connecting"}</div>
+            <div className="og-ai-status" role="status" aria-live="polite"><span className={apiStatus === "connected" ? "is-online" : apiStatus === "offline" ? "is-offline" : ""} />{apiStatus === "connected" ? "API connected" : apiStatus === "offline" ? "API unavailable" : "Connecting"}</div>
           </section>
 
           <section className="og-section-head"><div><h2>Network snapshot</h2><p>Current shipment position from the operations database</p></div><span className="og-data-tag"><i /> DATABASE DATA</span></section>
           <section className="og-metrics" aria-label="Shipment metrics">
             {metrics.map(item => {
               const Icon = item.icon;
-              return <article className="og-metric-card" key={item.label}><div className="og-metric-top"><span>{item.label}</span><span className={"og-metric-icon " + item.tone}><Icon size={17} /></span></div><strong>{formatCount(item.value)}</strong><small>{item.detail}</small></article>;
+              return <article className="og-metric-card" key={item.label}><div className="og-metric-top"><span>{item.label}</span><span className={"og-metric-icon " + item.tone}><Icon size={17} /></span></div><strong>{item.value === null ? "—" : formatCount(item.value)}</strong><small>{item.detail}</small></article>;
             })}
           </section>
 
@@ -203,17 +203,17 @@ export default function Home() {
               <div className="og-table-tools"><label className="og-table-search"><Search size={15} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search ID, route, carrier..." aria-label="Search shipments" /></label><span className="og-filter-label">Recent records <ChevronDown size={13} /></span></div>
               <div className="og-table-wrap"><table className="og-table"><thead><tr><th>SHIPMENT</th><th>ROUTE</th><th>CARRIER</th><th>STATUS</th><th /></tr></thead><tbody>
                 {filteredShipments.slice(0, 7).map(item => <tr key={item.external_id}><td><strong className="og-shipment-id">{item.external_id}</strong><small>{item.source || "Operations database"}</small></td><td><span className="og-route">{item.origin}</span><ArrowRight size={12} /><span className="og-route">{item.destination}</span></td><td>{item.carrier || "—"}</td><td><span className={"og-status " + statusTone(item.status)}><i />{titleCase(item.status)}</span></td><td><MoreHorizontal size={17} className="og-row-more" /></td></tr>)}
-                {filteredShipments.length === 0 && <tr><td colSpan={5} className="og-empty">{shipments.length ? "No shipments match your search." : "No shipment records are currently available."}</td></tr>}
+                {filteredShipments.length === 0 && <tr><td colSpan={5} className="og-empty">{shipments.length ? "No shipments match your search." : apiStatus === "offline" ? "Shipment data is unavailable. Check the backend connection and refresh." : apiStatus === "connecting" ? "Loading shipment records…" : "No shipment records are currently available."}</td></tr>}
               </tbody></table></div>
               <div className="og-card-foot"><span>Showing up to 7 records from the API response</span><Link href="/shipments">Open shipment register <ArrowRight size={13} /></Link></div>
             </article>
 
             <article className="og-card og-distribution-card">
               <div className="og-card-heading"><div><h2>Shipment distribution</h2><p>Breakdown by current status</p></div><MoreHorizontal size={18} className="og-muted-icon" /></div>
-              <div className="og-distribution-total"><strong>{formatCount(total)}</strong><span>Total records</span></div>
+              <div className="og-distribution-total"><strong>{total === null ? "—" : formatCount(total)}</strong><span>Total records</span></div>
               <div className="og-bars">
                 {statusRows.map(row => {
-                  const percent = total > 0 ? Math.min(100, (row.value / total) * 100) : 0;
+                  const percent = total !== null && total > 0 ? Math.min(100, (row.value / total) * 100) : 0;
                   return <div className="og-bar-row" key={row.label}><div><span>{row.label}</span><strong>{formatCount(row.value)} <small>{Math.round(percent)}%</small></strong></div><div className="og-bar-track"><span className={row.tone} style={{ width: percent + "%" }} /></div></div>;
                 })}
               </div>

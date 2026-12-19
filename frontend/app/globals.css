@@ -519,3 +519,67 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .agent-studio-page .panel { margin-bottom: 12px !important; }
   .agent-studio-page .panel [style*="grid-template-columns:repeat(auto-fit"] { grid-template-columns: 1fr !important; }
 }
+
+
+/* Stage 21 — finish the light enterprise treatment on operational workspaces. */
+.ai-operations-page .panel [style*="#131e30"],
+.ai-operations-page .panel [style*="#0b1422"] {
+  background: #f7f9fc !important;
+  border-color: #e2e8f0 !important;
+  color: #26364d !important;
+}
+.ai-operations-page .panel [style*="#edf3fc"],
+.ai-operations-page .panel [style*="#aab8cb"],
+.ai-operations-page .panel [style*="#dce5f1"],
+.ai-operations-page .panel [style*="#9aabc1"],
+.ai-operations-page .panel [style*="#b1bfd2"],
+.ai-operations-page .panel [style*="#b8c6d8"],
+.ai-operations-page .panel [style*="#d7ae75"],
+.ai-operations-page .panel [style*="#8494aa"] { color: #64748b !important; }
+.ai-operations-page .panel button[style*="#244a78"] {
+  background: #3268d8 !important;
+  color: #fff !important;
+  border: 1px solid #3268d8;
+  border-radius: 9px !important;
+  min-height: 42px;
+  font-weight: 700;
+}
+.ai-operations-page .panel pre,
+.ai-operations-page .panel [style*="whiteSpace:\"pre-wrap\""] {
+  background: #f4f7fb !important;
+  color: #40536e !important;
+  border: 1px solid #e2e8f0;
+  overflow-wrap: anywhere;
+}
+.ai-operations-page .panel input,
+.ai-operations-page .panel select,
+.ai-operations-page .panel textarea {
+  min-height: 42px;
+  padding: 10px 12px !important;
+  color: #26364d !important;
+  background: #fff !important;
+  border: 1px solid #dce3ed !important;
+  border-radius: 9px !important;
+}
+.approvals-page .panel [style*="#131e30"],
+.approvals-page .panel [style*="#101a2a"] {
+  background: #f7f9fc !important;
+  border-color: #e2e8f0 !important;
+  color: #26364d !important;
+}
+.approvals-page .panel [style*="#edf3fc"] { color: #40536e !important; }
+.approvals-page .panel select,
+.approvals-page .panel input,
+.approvals-page .panel textarea {
+  min-height: 42px;
+  padding: 10px 12px !important;
+  color: #26364d !important;
+  background: #fff !important;
+  border: 1px solid #dce3ed !important;
+  border-radius: 9px !important;
+}
+.approvals-page .panel button { border-radius: 9px; }
+@media (max-width: 680px) {
+  .ai-operations-page .panel, .approvals-page .panel { overflow-x: auto; }
+  .ai-operations-page .panel button, .approvals-page .panel button { min-height: 42px; }
+}

@@ -106,7 +106,7 @@ export default function IncidentDetailPage() {
   const incident = data?.incident;
 
   return (
-    <main className="app-shell">
+    <main className="app-shell incident-detail-page">
       <aside className="sidebar">
         <div className="brand"><div className="brand-icon"><AlertTriangle size={22}/></div><div><strong>OPERATIONAL</strong><span>GENIUS</span></div></div>
         <div className="workspace"><span className="workspace-dot"/> DEMO LOGISTICS CO.</div>

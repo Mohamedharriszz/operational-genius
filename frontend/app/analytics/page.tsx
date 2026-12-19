@@ -1,10 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import {
-  Activity, AlertTriangle, BarChart3, Bot, CheckCircle2, Clock3,
-  LayoutDashboard, Package, RefreshCw, ShieldCheck, Truck, Zap
+  Activity, AlertTriangle, BarChart3, CheckCircle2, Clock3,
+  Package, RefreshCw, Zap
 } from "lucide-react";
 
 type ShipmentSummary = {

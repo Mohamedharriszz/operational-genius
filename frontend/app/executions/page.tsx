@@ -64,7 +64,7 @@ export default function ExecutionsPage() {
           <Link className="nav-item" href="/integrations">Integrations</Link>
           <Link className="nav-item" href="/analytics">Analytics</Link>
         </nav>
-        <div className="sidebar-bottom"><span className="online-dot"/> Reviewer-authenticated view<span>v0.4.0</span></div>
+        <div className="sidebar-bottom"><span className="online-dot"/> Reviewer-authenticated view<span>DEMO BUILD</span></div>
       </aside>
       <section className="main-area">
         <header className="topbar"><div className="breadcrumb"><Link href="/" style={{color:"inherit",textDecoration:"none"}}>Workspace</Link><span>/</span> Executions</div><div className="top-actions"><div className="demo-label">SIMULATION MONITOR</div></div></header>
@@ -105,7 +105,7 @@ export default function ExecutionsPage() {
             <div className="recommendation"><div className="recommendation-icon"><Package size={18}/></div><div><strong>Human approval required</strong><p>Only an approved request can reach the controlled execution endpoint. Current actions are simulation-only; no carrier or external system is contacted.</p></div></div>
             <div className="recommendation-foot"><CheckCircle2 size={15}/> Approval gate active · Simulation only · Reviewer credentials remain server-side</div>
           </article>
-          <footer>OPERATIONAL GENIUS · Stage 12.4 · Execution monitoring · Read-only simulation records</footer>
+          <footer>OPERATIONAL GENIUS · DEMO ENVIRONMENT · Execution monitoring · Simulation-only records</footer>
         </div>
       </section>
     </main>

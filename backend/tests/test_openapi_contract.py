@@ -58,7 +58,6 @@ class OpenAPIContractTests(unittest.TestCase):
         public_operations = [
             ("/health", "get"),
             ("/api/v1/shipments", "get"),
-            ("/api/v1/shipments", "get"),
             ("/api/v1/integrations", "get"),
         ]
         for path, method in public_operations:

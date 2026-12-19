@@ -6,6 +6,8 @@ const protectedRoutes = [
   ["frontend/app/api/ai-operations/route.ts", "POST", true],
   ["frontend/app/api/ai-operations/approval/route.ts", "POST", true],
   ["frontend/app/api/approvals/route.ts", "GET", false],
+  ["frontend/app/api/incidents/route.ts", "GET", false],
+  ["frontend/app/api/incidents/route.ts", "POST", true],
   ["frontend/app/api/approvals/[approvalId]/decision/route.ts", "POST", true],
   ["frontend/app/api/executions/route.ts", "GET", false],
   ["frontend/app/api/incidents/[incidentKey]/history/route.ts", "GET", false],
@@ -23,6 +25,13 @@ const auth = readFileSync(resolve(root, "lib/reviewer-auth.ts"), "utf8");
 for (const marker of ["httpOnly: true", 'sameSite: "strict"', 'secure: process.env.NODE_ENV === "production"', "createHmac", "timingSafeEqual"]) {
   if (!auth.includes(marker)) failures.push(`reviewer-auth.ts: missing ${marker}`);
 }
+const incidentProxy = readFileSync(resolve(root, "app/api/incidents/route.ts"), "utf8");
+for (const marker of ["requireReviewerSession", "hasSameOrigin", "DEMO_REVIEWER_TOKEN", "X-Demo-Reviewer-Token"]) {
+  if (!incidentProxy.includes(marker)) failures.push(`incident proxy: missing ${marker}`);
+}
+const approvalProxy = readFileSync(resolve(root, "app/api/ai-operations/approval/route.ts"), "utf8");
+if (!approvalProxy.includes("X-Demo-Reviewer-Token")) failures.push("approval proxy: missing backend reviewer token forwarding");
+
 const login = readFileSync(resolve(root, "app/api/auth/login/route.ts"), "utf8");
 for (const marker of ["hasSameOrigin", "verifyLoginCredential", "REVIEWER_COOKIE", "reviewerCookieOptions", "loginRateLimit", "recordFailedLogin", "clearLoginFailures", "Retry-After"]) {
   if (!login.includes(marker)) failures.push(`login route: missing ${marker}`);

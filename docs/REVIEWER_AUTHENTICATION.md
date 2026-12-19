@@ -11,7 +11,8 @@ The frontend server must have `DEMO_REVIEWER_TOKEN` configured as a server-only 
 - Configure the environments in which reviewer access is required (Production and Preview as appropriate), then redeploy through the normal approved release process.
 - The login form at `/login` accepts this credential. The server verifies it and issues an eight-hour signed session cookie.
 - The cookie is HttpOnly, SameSite=Strict, Secure in production, and scoped to `/`. The reviewer token itself is never returned to the browser or stored in localStorage/sessionStorage.
-- Protected API routes independently verify the signed session. Mutating routes also require a same-origin request.
+- Protected frontend API routes independently verify the signed session. Mutating frontend routes also require a same-origin request.
+- The backend independently verifies the reviewer token on reviewer-only reads and writes, including incident management, approval creation/decisions, shipment CSV ingestion, shipment detail, knowledge operations, agent investigations and execution. Never rely on the frontend navigation guard as the backend authorization boundary.
 - Sign out clears the session cookie.
 - Login rejects a client identifier after five failed attempts within 15 minutes and returns HTTP 429 with a Retry-After header for a 15-minute cooldown.
 

@@ -53,12 +53,16 @@ export default function ExecutionsPage() {
         <div className="brand"><div className="brand-icon"><Activity size={22}/></div><div><strong>OPERATIONAL</strong><span>GENIUS</span></div></div>
         <div className="workspace"><span className="workspace-dot"/> DEMO LOGISTICS CO.</div>
         <div className="nav-label">WORKSPACE</div>
-        <nav>
+        <nav aria-label="Main navigation">
           <Link className="nav-item" href="/">Overview</Link>
           <Link className="nav-item" href="/shipments">Shipments</Link>
+          <Link className="nav-item" href="/incidents">Incidents</Link>
+          <Link className="nav-item" href="/ai-operations">AI Operations</Link>
+          <Link className="nav-item" href="/agent-studio">Agent Studio</Link>
           <Link className="nav-item" href="/approvals">Approvals</Link>
-          <Link className="nav-item active" href="/executions">Executions</Link>
-                  <Link className="nav-item" href="/ai-operations">AI Operations</Link>
+          <Link className="nav-item active" href="/executions" aria-current="page">Executions</Link>
+          <Link className="nav-item" href="/integrations">Integrations</Link>
+          <Link className="nav-item" href="/analytics">Analytics</Link>
         </nav>
         <div className="sidebar-bottom"><span className="online-dot"/> Reviewer-authenticated view<span>v0.4.0</span></div>
       </aside>

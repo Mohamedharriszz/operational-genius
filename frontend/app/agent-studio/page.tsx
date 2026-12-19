@@ -188,12 +188,16 @@ export default function AgentStudioPage() {
         <div className="brand"><div className="brand-icon"><Bot size={22}/></div><div><strong>OPERATIONAL</strong><span>GENIUS</span></div></div>
         <div className="workspace"><span className="workspace-dot"/> DEMO LOGISTICS CO.</div>
         <div className="nav-label">WORKSPACE</div>
-        <nav>
-          <Link className="nav-item" href="/"><LayoutDashboard size={17}/> Overview</Link>
-          <Link className="nav-item" href="/ai-operations"><Activity size={17}/> AI Operations</Link>
-          <Link className="nav-item active" href="/agent-studio"><Workflow size={17}/> Agent Studio</Link>
-          <Link className="nav-item" href="/approvals"><ShieldCheck size={17}/> Approvals</Link>
-          <Link className="nav-item" href="/shipments"><Package size={17}/> Shipments</Link>
+        <nav aria-label="Main navigation">
+          <Link className="nav-item" href="/">Overview</Link>
+          <Link className="nav-item" href="/shipments">Shipments</Link>
+          <Link className="nav-item" href="/incidents">Incidents</Link>
+          <Link className="nav-item" href="/ai-operations">AI Operations</Link>
+          <Link className="nav-item active" href="/agent-studio" aria-current="page">Agent Studio</Link>
+          <Link className="nav-item" href="/approvals">Approvals</Link>
+          <Link className="nav-item" href="/executions">Executions</Link>
+          <Link className="nav-item" href="/integrations">Integrations</Link>
+          <Link className="nav-item" href="/analytics">Analytics</Link>
         </nav>
         <div className="sidebar-bottom"><span className="online-dot"/> Human approval required</div>
       </aside>

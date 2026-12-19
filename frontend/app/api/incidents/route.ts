@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
   if (authFailure) return authFailure;
   const config = configuration();
   if (!config) return NextResponse.json({ error: "Reviewer service is not configured on the server." }, { status: 503 });
-  return forward(\`\${config.base}/api/v1/incidents\`, {
+  return forward(config.base + "/api/v1/incidents", {
     method: "GET",
     headers: { "X-Demo-Reviewer-Token": config.reviewerToken }
   });
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return NextResponse.json({ error: "A valid incident payload is required." }, { status: 400 });
   }
-  return forward(\`\${config.base}/api/v1/incidents\`, {
+  return forward(config.base + "/api/v1/incidents", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
